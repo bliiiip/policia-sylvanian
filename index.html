@@ -100,7 +100,6 @@
             color: #7a1c1c;
             font-weight: bold;
         }
-        /* Cursor parpadeante estilo máquina de escribir */
         .cursor::after {
             content: "▋";
             animation: parpadeo 0.8s infinite;
@@ -124,7 +123,7 @@
         <div class="sello">CONFIDENCIAL</div>
         <p id="texto-bienvenida"></p>
         
-        <input type="text" id="num-expediente" placeholder="N.º Expediente (Ej: AS-024)" autocomplete="off" required>
+        <input type="text" id="num-expediente" placeholder="N.º Expediente" autocomplete="off" required>
         <input type="password" id="clave-acceso" placeholder="Contraseña secreta" required>
         <br>
         <button type="submit">ABRIR ARCHIVO</button>
@@ -141,7 +140,7 @@
         
         <p id="instruccion-buscador"></p>
         <form style="text-align: center;" onsubmit="buscarRegistro(event)">
-            <input type="text" id="buscador" placeholder="Ej: CHOCOLATE, PASTELERIA, HUELLA" autocomplete="off">
+            <input type="text" id="buscador" placeholder="Introduzca término de búsqueda..." autocomplete="off">
             <br>
             <button type="submit">CONSULTAR</button>
         </form>
@@ -172,7 +171,6 @@
         }
     };
 
-    // FUNCIÓN DE EFECTO TYPING (MÁQUINA DE ESCRIBIR)
     function escribirTexto(elemento, texto, velocidad = 25, alTerminar = null) {
         clearInterval(elemento.intervaloTyping);
         elemento.textContent = "";
@@ -190,7 +188,6 @@
         }, velocidad);
     }
 
-    // Iniciar mensaje de bienvenida con efecto typing al cargar la página
     window.onload = () => {
         escribirTexto(
             document.getElementById("texto-bienvenida"),
@@ -227,7 +224,6 @@
         const tituloEl = document.getElementById("res-titulo");
         const detallesEl = document.getElementById("res-detalles");
 
-        // Detener animaciones anteriores si buscan rápido
         clearInterval(tituloEl.intervaloTyping);
         clearInterval(detallesEl.intervaloTyping);
         tituloEl.textContent = "";
@@ -236,7 +232,6 @@
 
         if (baseDeDatos[entrada]) {
             const ficha = baseDeDatos[entrada];
-            // Primero escribe el título y, al terminar, escribe los detalles
             escribirTexto(tituloEl, ficha.titulo, 25, () => {
                 escribirTexto(detallesEl, ficha.detalles, 18);
             });
