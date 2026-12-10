@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aldea Sylvanian - Departamento de Investigación</title>
+    <style>
+        body {
+            background-color: #e6d5b8;
+            background-image: radial-gradient(#d4be98 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #5c3a21;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        .expediente {
+            max-width: 600px;
+            width: 100%;
+            border: 3px double #8c583a;
+            padding: 25px;
+            background-color: #f4e8d1;
+            box-shadow: 0 8px 20px rgba(92, 58, 33, 0.25);
+            border-radius: 4px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            color: #4a2c16;
+        }
+        .subtitulo {
+            font-size: 0.9rem;
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .sello {
+            display: inline-block;
+            color: #b83b3b;
+            border: 3px solid #b83b3b;
+            padding: 4px 14px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            transform: rotate(-4deg);
+            margin: 8px 0 18px 0;
+            border-radius: 4px;
+        }
+        input {
+            width: 85%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            color: #4a2c16;
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #b83b3b;
+            box-shadow: 0 0 8px rgba(184, 59, 59, 0.35);
+            background-color: #fffdf9;
+        }
+        button {
+            margin-top: 12px;
+            padding: 12px 25px;
+            background: #b83b3b;
+            color: #fbf5e9;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border-radius: 4px;
+        }
+        button:hover { background: #962d2d; }
+        #panel-investigacion { display: none; text-align: left; }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #8c583a;
+            background: #fbf5e9;
+            display: none;
+            min-height: 60px;
+        }
+        .etiqueta-estado {
+            background-color: #f2b8b5;
+            padding: 2px 8px;
+            color: #7a1c1c;
+            font-weight: bold;
+        }
+        /* Cursor parpadeante estilo máquina de escribir */
+        .cursor::after {
+            content: "▋";
+            animation: parpadeo 0.8s infinite;
+            color: #b83b3b;
+            margin-left: 2px;
+        }
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="expediente">
+    <h1>🍓 ALDEA SYLVANIAN 🍓</h1>
+    <div class="subtitulo">DEPARTAMENTO DE INVESTIGACIÓN</div>
+
+    <!-- PANTALLA 1: ACCESO AL EXPEDIENTE -->
+    <form id="pantalla-login" onsubmit="verificarAcceso(event)">
+        <div class="sello">CONFIDENCIAL</div>
+        <p id="texto-bienvenida"></p>
+        
+        <input type="text" id="num-expediente" placeholder="N.º Expediente (Ej: AS-024)" autocomplete="off" required>
+        <input type="password" id="clave-acceso" placeholder="Contraseña secreta" required>
+        <br>
+        <button type="submit">ABRIR ARCHIVO</button>
+        
+        <p id="error-login" style="color: #b83b3b; font-weight: bold; display: none;"></p>
+    </form>
+
+    <!-- PANTALLA 2: BASE DE DATOS INTERNA -->
+    <div id="panel-investigacion">
+        <p><strong>EXPEDIENTE N.º:</strong> AS-024</p>
+        <p><strong>OPERACIÓN:</strong> Fresa Encubierta</p>
+        <p><strong>ESTADO:</strong> <span class="etiqueta-estado">Investigación en curso</span></p>
+        <hr style="border: 1px solid #8c583a; margin: 20px 0;">
+        
+        <p id="instruccion-buscador"></p>
+        <form style="text-align: center;" onsubmit="buscarRegistro(event)">
+            <input type="text" id="buscador" placeholder="Ej: CHOCOLATE, PASTELERIA, HUELLA" autocomplete="off">
+            <br>
+            <button type="submit">CONSULTAR</button>
+        </form>
+
+        <div id="resultado">
+            <h3 id="res-titulo" style="margin-top:0; color:#b83b3b;"></h3>
+            <p id="res-detalles" style="margin-bottom:0;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EXPEDIENTE_CORRECTO = "as-024";
+    const CONTRASENA_CORRECTA = "asccyf";
+
+    const baseDeDatos = {
+        "chocolate": {
+            titulo: "SOSPECHOSO: FREYA CHOCOLATE",
+            detalles: "Vista cerca del huerto de fresas a las 18:00. Asegura que estaba recogiendo flores para su madre."
+        },
+        "pasteleria": {
+            titulo: "LUGAR: PASTELERÍA DE LA ALDEA",
+            detalles: "El pastel gigante de fresa desapareció del escaparate. Se encontraron migas hacia el bosque."
+        },
+        "huella": {
+            titulo: "PRUEBA #01: HUELLA EN EL BARRO",
+            detalles: "Pertenece a un habitante de orejas largas. Talla pequeña."
+        }
+    };
+
+    // FUNCIÓN DE EFECTO TYPING (MÁQUINA DE ESCRIBIR)
+    function escribirTexto(elemento, texto, velocidad = 25, alTerminar = null) {
+        clearInterval(elemento.intervaloTyping);
+        elemento.textContent = "";
+        elemento.classList.add("cursor");
+        let i = 0;
+
+        elemento.intervaloTyping = setInterval(() => {
+            elemento.textContent += texto.charAt(i);
+            i++;
+            if (i >= texto.length) {
+                clearInterval(elemento.intervaloTyping);
+                elemento.classList.remove("cursor");
+                if (alTerminar) alTerminar();
+            }
+        }, velocidad);
+    }
+
+    // Iniciar mensaje de bienvenida con efecto typing al cargar la página
+    window.onload = () => {
+        escribirTexto(
+            document.getElementById("texto-bienvenida"),
+            "Introduzca el número de expediente y la contraseña:",
+            30
+        );
+    };
+
+    function verificarAcceso(event) {
+        event.preventDefault();
+        const exp = document.getElementById("num-expediente").value.toLowerCase().trim();
+        const pass = document.getElementById("clave-acceso").value.toLowerCase().trim();
+        const errorBox = document.getElementById("error-login");
+
+        if (exp === EXPEDIENTE_CORRECTO && pass === CONTRASENA_CORRECTA) {
+            document.getElementById("pantalla-login").style.display = "none";
+            document.getElementById("panel-investigacion").style.display = "block";
+            
+            escribirTexto(
+                document.getElementById("instruccion-buscador"),
+                "Buscador de sospechosos, lugares o pruebas de la aldea:",
+                25
+            );
+        } else {
+            errorBox.style.display = "block";
+            escribirTexto(errorBox, "⚠️ Expediente o contraseña incorrectos. Acceso denegado.", 20);
+        }
+    }
+
+    function buscarRegistro(event) {
+        event.preventDefault();
+        const entrada = document.getElementById("buscador").value.toLowerCase().trim();
+        const cajaResultado = document.getElementById("resultado");
+        const tituloEl = document.getElementById("res-titulo");
+        const detallesEl = document.getElementById("res-detalles");
+
+        // Detener animaciones anteriores si buscan rápido
+        clearInterval(tituloEl.intervaloTyping);
+        clearInterval(detallesEl.intervaloTyping);
+        tituloEl.textContent = "";
+        detallesEl.textContent = "";
+        cajaResultado.style.display = "block";
+
+        if (baseDeDatos[entrada]) {
+            const ficha = baseDeDatos[entrada];
+            // Primero escribe el título y, al terminar, escribe los detalles
+            escribirTexto(tituloEl, ficha.titulo, 25, () => {
+                escribirTexto(detallesEl, ficha.detalles, 18);
+            });
+        } else {
+            escribirTexto(
+                detallesEl,
+                `No hay registros en el archivo de la aldea para "${entrada.toUpperCase()}".`,
+                20
+            );
+        }
+    }
+</script>
+
+</body>
+</html>
