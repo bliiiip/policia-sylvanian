@@ -85,20 +85,57 @@
             border-radius: 4px;
         }
         button:hover { background: #962d2d; }
-        #panel-investigacion { display: none; text-align: left; }
-        #resultado {
-            margin-top: 20px;
-            padding: 15px;
+        
+        /* ESTILOS DE LA PANTALLA DE COMUNICACIONES */
+        #panel-comunicaciones { 
+            display: none; 
+            text-align: left; 
+        }
+        .seccion-titulo {
+            text-align: center;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+            color: #4a2c16;
+            margin: 0 0 15px 0;
+        }
+        .caja-comunicacion {
+            margin-top: 15px;
+            padding: 18px;
             border: 1px dashed #8c583a;
             background: #fbf5e9;
-            display: none;
-            min-height: 60px;
+            border-radius: 4px;
+        }
+        .cabecera-mensaje {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d4be98;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .etiqueta-nueva {
+            background-color: #b83b3b;
+            color: #fbf5e9;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 3px;
         }
         .etiqueta-estado {
             background-color: #f2b8b5;
             padding: 2px 8px;
             color: #7a1c1c;
             font-weight: bold;
+        }
+        #texto-comunicacion {
+            white-space: pre-line;
+            line-height: 1.55;
+            font-size: 0.95rem;
+            margin: 0;
+            color: #4a2c16;
         }
         .cursor::after {
             content: "▋";
@@ -131,23 +168,21 @@
         <p id="error-login" style="color: #b83b3b; font-weight: bold; display: none;"></p>
     </form>
 
-    <!-- PANTALLA 2: BASE DE DATOS INTERNA -->
-    <div id="panel-investigacion">
+    <!-- PANTALLA 2: ÚLTIMAS COMUNICACIONES -->
+    <div id="panel-comunicaciones">
         <p><strong>EXPEDIENTE N.º:</strong> AS-024</p>
         <p><strong>OPERACIÓN:</strong> Fresa Encubierta</p>
-        <p><strong>ESTADO:</strong> <span class="etiqueta-estado">Investigación en curso</span></p>
+        <p><strong>ESTADO:</strong> <span class="etiqueta-estado">Fase de espera</span></p>
         <hr style="border: 1px solid #8c583a; margin: 20px 0;">
         
-        <p id="instruccion-buscador"></p>
-        <form style="text-align: center;" onsubmit="buscarRegistro(event)">
-            <input type="text" id="buscador" placeholder="Introduzca término de búsqueda..." autocomplete="off">
-            <br>
-            <button type="submit">CONSULTAR</button>
-        </form>
+        <h2 class="seccion-titulo">📡 ÚLTIMAS COMUNICACIONES</h2>
 
-        <div id="resultado">
-            <h3 id="res-titulo" style="margin-top:0; color:#b83b3b;"></h3>
-            <p id="res-detalles" style="margin-bottom:0;"></p>
+        <div class="caja-comunicacion">
+            <div class="cabecera-mensaje">
+                <span class="etiqueta-nueva">● NUEVA COMUNICACIÓN</span>
+                <span style="font-size: 0.85rem; color: #8c583a;"><strong>DE:</strong> Central de Inteligencia</span>
+            </div>
+            <p id="texto-comunicacion"></p>
         </div>
     </div>
 </div>
@@ -156,20 +191,19 @@
     const EXPEDIENTE_CORRECTO = "as-024";
     const CONTRASENA_CORRECTA = "asccyfml";
 
-    const baseDeDatos = {
-        "chocolate": {
-            titulo: "SOSPECHOSO: FREYA CHOCOLATE",
-            detalles: "Vista cerca del huerto de fresas a las 18:00. Asegura que estaba recogiendo flores para su madre."
-        },
-        "pasteleria": {
-            titulo: "LUGAR: PASTELERÍA DE LA ALDEA",
-            detalles: "El pastel gigante de fresa desapareció del escaparate. Se encontraron migas hacia el bosque."
-        },
-        "huella": {
-            titulo: "PRUEBA #01: HUELLA EN EL BARRO",
-            detalles: "Pertenece a un habitante de orejas largas. Talla pequeña."
-        }
-    };
+    const MENSAJE_CENTRAL = `Si estás leyendo este mensaje, significa que has utilizado las credenciales correctamente y has conseguido averiguar la contraseña de acceso.
+
+Enhorabuena, agente. Has superado el primer filtro de seguridad.
+
+A partir de ahora, recuerda que la contraseña es personal e intransferible. No debes compartirla con nadie y es fundamental que la conserves en un lugar seguro. No la olvides: sin ella no podrás volver a acceder al portal.
+
+Por el momento, el archivo permanece en fase de espera y todavía no hay acciones ni nuevas funciones disponibles en la página. Sin embargo, la investigación sigue avanzando: ya hemos localizado a varios sospechosos y estamos recopilando información para completar los expedientes correspondientes.
+
+El caso continúa abierto y todavía quedan muchos datos por esclarecer. Mantente alerta y conserva este mensaje. Recibirás una notificación de la central en cuanto se habiliten nuevas secciones y puedas continuar con tus labores de investigación.
+
+Por ahora, tu acceso ha sido validado. La siguiente fase está pendiente de autorización.
+
+Fin de la comunicación.`;
 
     function escribirTexto(elemento, texto, velocidad = 25, alTerminar = null) {
         clearInterval(elemento.intervaloTyping);
@@ -204,43 +238,16 @@
 
         if (exp === EXPEDIENTE_CORRECTO && pass === CONTRASENA_CORRECTA) {
             document.getElementById("pantalla-login").style.display = "none";
-            document.getElementById("panel-investigacion").style.display = "block";
+            document.getElementById("panel-comunicaciones").style.display = "block";
             
             escribirTexto(
-                document.getElementById("instruccion-buscador"),
-                "Buscador de sospechosos, lugares o pruebas de la aldea:",
-                25
+                document.getElementById("texto-comunicacion"),
+                MENSAJE_CENTRAL,
+                15
             );
         } else {
             errorBox.style.display = "block";
             escribirTexto(errorBox, "⚠️ Expediente o contraseña incorrectos. Acceso denegado.", 20);
-        }
-    }
-
-    function buscarRegistro(event) {
-        event.preventDefault();
-        const entrada = document.getElementById("buscador").value.toLowerCase().trim();
-        const cajaResultado = document.getElementById("resultado");
-        const tituloEl = document.getElementById("res-titulo");
-        const detallesEl = document.getElementById("res-detalles");
-
-        clearInterval(tituloEl.intervaloTyping);
-        clearInterval(detallesEl.intervaloTyping);
-        tituloEl.textContent = "";
-        detallesEl.textContent = "";
-        cajaResultado.style.display = "block";
-
-        if (baseDeDatos[entrada]) {
-            const ficha = baseDeDatos[entrada];
-            escribirTexto(tituloEl, ficha.titulo, 25, () => {
-                escribirTexto(detallesEl, ficha.detalles, 18);
-            });
-        } else {
-            escribirTexto(
-                detallesEl,
-                `No hay registros en el archivo de la aldea para "${entrada.toUpperCase()}".`,
-                20
-            );
         }
     }
 </script>
