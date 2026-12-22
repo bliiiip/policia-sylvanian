@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aldea Sylvanian - Departamento de Investigación</title>
+    <style>
+        body {
+            background-color: #e6d5b8;
+            background-image: radial-gradient(#d4be98 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #5c3a21;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        .expediente {
+            max-width: 720px;
+            width: 100%;
+            border: 3px double #8c583a;
+            padding: 25px;
+            background-color: #f4e8d1;
+            box-shadow: 0 8px 20px rgba(92, 58, 33, 0.25);
+            border-radius: 4px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            color: #4a2c16;
+        }
+        .subtitulo {
+            font-size: 0.9rem;
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .sello {
+            display: inline-block;
+            color: #b83b3b;
+            border: 3px solid #b83b3b;
+            padding: 4px 14px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            transform: rotate(-4deg);
+            margin: 8px 0 18px 0;
+            border-radius: 4px;
+        }
+        input {
+            width: 85%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            color: #4a2c16;
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #b83b3b;
+            box-shadow: 0 0 8px rgba(184, 59, 59, 0.35);
+            background-color: #fffdf9;
+        }
+        button {
+            margin-top: 12px;
+            padding: 12px 25px;
+            background: #b83b3b;
+            color: #fbf5e9;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border-radius: 4px;
+        }
+        button:hover { background: #962d2d; }
+
+        /* PANEL PRINCIPAL TRAS ACCESO */
+        #panel-investigacion {
+            display: none;
+            text-align: left;
+        }
+        .cabecera-expediente {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 0.92rem;
+        }
+        .cabecera-expediente p {
+            margin: 0;
+        }
+        .etiqueta-estado {
+            background-color: #c8e6c9;
+            border: 1px solid #2e7d32;
+            padding: 2px 8px;
+            color: #1b5e20;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        /* MENÚ DE CATEGORÍAS */
+        .menu-categorias {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            margin-top: 0;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            background: #e6d5b8;
+            color: #4a2c16;
+            border: 2px solid #8c583a;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn:hover {
+            background: #d8c29e;
+        }
+        .tab-btn.activa {
+            background: #b83b3b;
+            color: #fbf5e9;
+            border-color: #b83b3b;
+        }
+
+        .seccion-categoria {
+            display: none;
+        }
+        .seccion-categoria.activa {
+            display: block;
+        }
+        .seccion-titulo {
+            text-align: center;
+            font-size: 1.12rem;
+            letter-spacing: 2px;
+            color: #4a2c16;
+            margin: 0 0 14px 0;
+        }
+
+        /* COMUNICACIONES */
+        .caja-comunicacion {
+            margin-top: 12px;
+            padding: 18px;
+            border: 1px dashed #8c583a;
+            background: #fbf5e9;
+            border-radius: 4px;
+        }
+        .cabecera-mensaje {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d4be98;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .etiqueta-nueva {
+            background-color: #b83b3b;
+            color: #fbf5e9;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 3px;
+        }
+        .etiqueta-archivo {
+            background-color: #d4be98;
+            color: #4a2c16;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+        .texto-comunicacion {
+            white-space: pre-line;
+            line-height: 1.55;
+            font-size: 0.94rem;
+            margin: 0;
+            color: #4a2c16;
+        }
+        .historial-titulo {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8c583a;
+            margin: 22px 0 10px 0;
+            border-bottom: 1px solid #8c583a;
+            padding-bottom: 4px;
+        }
+        .mensaje-previo {
+            background: #efe2c8;
+            border: 1px solid #b89872;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            padding: 12px 14px;
+        }
+        .mensaje-previo summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #4a2c16;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .mensaje-previo .cuerpo-previo {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #b89872;
+            white-space: pre-line;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        /* TARJETAS DE EXPEDIENTES, PISTAS Y EVIDENCIAS */
+        .ficha-grid {
+            display: grid;
+            gap: 12px;
+        }
+        .tarjeta-archivo {
+            background: #fbf5e9;
+            border: 1px solid #8c583a;
+            border-left: 5px solid #8c583a;
+            padding: 14px 16px;
+            border-radius: 4px;
+        }
+        .tarjeta-archivo.interactiva {
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-left-color 0.15s ease;
+        }
+        .tarjeta-archivo.interactiva:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(92, 58, 33, 0.18);
+            border-left-color: #b83b3b;
+        }
+        .tarjeta-archivo h3 {
+            margin: 0 0 6px 0;
+            font-size: 1rem;
+            color: #4a2c16;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .meta-ficha {
+            font-size: 0.8rem;
+            color: #8c583a;
+            margin-bottom: 8px;
+        }
+
+        /* PANEL DE SOSPECHOSOS (3 GRUPOS DE 3) */
+        #panel-sospechosos {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px dashed #8c583a;
+        }
+        .cabecera-sospechosos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .btn-volver {
+            margin-top: 0;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            background: #8c583a;
+        }
+        .btn-volver:hover {
+            background: #6b422a;
+        }
+        .grupo-sospechosos {
+            background: #efe2c8;
+            border: 1px solid #b89872;
+            border-radius: 4px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+        .cabecera-grupo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #c9af8c;
+            padding-bottom: 8px;
+        }
+        .cabecera-grupo h4 {
+            margin: 0;
+            color: #4a2c16;
+            font-size: 0.96rem;
+        }
+        .badge-bloqueo {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .badge-bloqueo.cerrado {
+            background: #f2b8b5;
+            color: #7a1c1c;
+        }
+        .badge-bloqueo.abierto {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+
+        /* ACCESO POR GRUPO */
+        .form-clave-grupo {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .form-clave-grupo input {
+            width: auto;
+            flex: 1;
+            min-width: 180px;
+            padding: 8px 10px;
+            margin: 0;
+            font-size: 0.88rem;
+            text-align: left;
+        }
+        .form-clave-grupo button {
+            margin: 0;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+        .error-grupo {
+            color: #b83b3b;
+            font-size: 0.82rem;
+            font-weight: bold;
+            margin: 4px 0 8px 0;
+            display: none;
+        }
+
+        /* REJILLA DE 3 CARAS / SILUETAS POR GRUPO */
+        .grid-caras {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 540px) {
+            .grid-caras {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .carta-sospechoso {
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            border-radius: 6px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            position: relative;
+        }
+        .carta-sospechoso:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: #b83b3b;
+            box-shadow: 0 6px 14px rgba(92, 58, 33, 0.2);
+        }
+        .carta-sospechoso.bloqueada {
+            opacity: 0.72;
+            background: #e6d5b8;
+            border-style: dashed;
+        }
+        .carta-sospechoso.revelada {
+            border-color: #2e7d32;
+            background: #fffdf9;
+        }
+        .silueta-avatar {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 8px auto;
+            border-radius: 50%;
+            background: #d4be98;
+            border: 2px solid #8c583a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .carta-sospechoso.revelada .silueta-avatar {
+            border-color: #2e7d32;
+            background: #f4e8d1;
+        }
+        .silueta-avatar svg {
+            width: 58px;
+            height: 58px;
+            fill: #5c3a21;
+        }
+        .silueta-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .carta-sospechoso.bloqueada .silueta-avatar svg {
+            fill: #8c735b;
+        }
+        .lugar-etiqueta {
+            display: inline-block;
+            font-size: 0.72rem;
+            background: #e6d5b8;
+            color: #4a2c16;
+            padding: 2px 8px;
+            border-radius: 3px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .codigo-sospechoso {
+            font-weight: bold;
+            font-size: 0.84rem;
+            color: #4a2c16;
+            line-height: 1.25;
+        }
+        .sub-sospechoso {
+            font-size: 0.73rem;
+            color: #8c583a;
+            margin-top: 4px;
+        }
+
+        /* MODAL AMPLIADO CON GIRO 3D AL PINCHAR UNA CARA */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 24, 12, 0.76);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.visible {
+            display: flex;
+        }
+        .escena-giro {
+            perspective: 1100px;
+            width: 100%;
+            max-width: 480px;
+        }
+        .tarjeta-giro {
+            width: 100%;
+            min-height: 490px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s ease;
+            transform: rotateY(0deg) scale(0.85);
+        }
+        .tarjeta-giro.girada {
+            transform: rotateY(180deg) scale(1);
+        }
+        .cara-modal {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            background: #f4e8d1;
+            border: 3px double #8c583a;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        .cara-frente {
+            background: #efe2c8;
+        }
+        .cara-dorso {
+            transform: rotateY(180deg);
+            text-align: left;
+            align-items: stretch;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+        .dorso-foto-grande {
+            width: 100%;
+            height: 220px;
+            border-radius: 6px;
+            border: 2px solid #8c583a;
+            background: #e6d5b8;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+        .dorso-foto-grande img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .dorso-titulo-bloque {
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .dorso-datos p {
+            margin: 6px 0;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+        .btn-cerrar-modal {
+            margin-top: auto;
+            align-self: center;
+            padding: 9px 22px;
+            font-size: 0.88rem;
+        }
+
+        .cursor::after {
+            content: "▋";
+            animation: parpadeo 0.8s infinite;
+            color: #b83b3b;
+            margin-left: 2px;
+        }
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="expediente">
+    <h1>🍓 ALDEA SYLVANIAN 🍓</h1>
+    <div class="subtitulo">DEPARTAMENTO DE INVESTIGACIÓN</div>
+
+    <!-- PANTALLA 1: ACCESO AL EXPEDIENTE -->
+    <form id="pantalla-login" onsubmit="verificarAcceso(event)">
+        <div class="sello">CONFIDENCIAL</div>
+        <p id="texto-bienvenida"></p>
+        
+        <input type="text" id="num-expediente" placeholder="N.º Expediente" autocomplete="off" required>
+        <input type="password" id="clave-acceso" placeholder="Contraseña secreta" required>
+        <br>
+        <button type="submit">ABRIR ARCHIVO</button>
+        
+        <p id="error-login" style="color: #b83b3b; font-weight: bold; display: none;"></p>
+    </form>
+
+    <!-- PANTALLA 2: PANEL DE INVESTIGACIÓN CON MENÚ -->
+    <div id="panel-investigacion">
+        <div class="cabecera-expediente">
+            <p><strong>EXPEDIENTE N.º:</strong> AS-024</p>
+            <p><strong>OPERACIÓN:</strong> Fresa Encubierta</p>
+            <p><strong>ESTADO:</strong> <span class="etiqueta-estado">Investigación en marcha</span></p>
+        </div>
+
+        <nav class="menu-categorias" aria-label="Secciones del expediente">
+            <button type="button" class="tab-btn activa" data-tab="comunicaciones" onclick="cambiarCategoria('comunicaciones')">📡 Comunicaciones</button>
+            <button type="button" class="tab-btn" data-tab="expedientes" onclick="cambiarCategoria('expedientes')">📁 Expedientes</button>
+            <button type="button" class="tab-btn" data-tab="pistas" onclick="cambiarCategoria('pistas')">🔍 Pistas</button>
+            <button type="button" class="tab-btn" data-tab="evidencias" onclick="cambiarCategoria('evidencias')">🧪 Evidencias</button>
+        </nav>
+
+        <!-- CATEGORÍA 1: COMUNICACIONES -->
+        <section id="cat-comunicaciones" class="seccion-categoria activa">
+            <h2 class="seccion-titulo">📡 COMUNICACIONES</h2>
+            <div id="comunicacion-activa"></div>
+            <div id="historial-comunicaciones"></div>
+        </section>
+
+        <!-- CATEGORÍA 2: EXPEDIENTES -->
+        <section id="cat-expedientes" class="seccion-categoria">
+            <h2 class="seccion-titulo">📁 EXPEDIENTES</h2>
+            <div class="ficha-grid">
+                <article class="tarjeta-archivo">
+                    <h3>AS-024 — Operación Fresa Encubierta</h3>
+                    <div class="meta-ficha">Clasificación: Alta · Estado: Investigación en marcha</div>
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.5;">
+                        Expediente principal asignado al agente. Investigación activa sobre los sospechosos localizados en las rutas Norte, Centro y Sur.
+                    </p>
+                </article>
+                <article class="tarjeta-archivo interactiva" onclick="alternarPanelSospechosos(true)">
+                    <h3>
+                        <span>🕵️ Sospechosos bajo vigilancia (Rutas Norte, Centro y Sur)</span>
+                        <span class="etiqueta-nueva">ABRIR ARCHIVO ▸</span>
+                    </h3>
+                    <div class="meta-ficha">Acceso segmentado en 3 rutas · Requiere clave por ruta</div>
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.5;">
+                        Haz clic aquí para desplegar los 9 perfiles organizados por ruta.
+                    </p>
+                </article>
+            </div>
+
+            <!-- SUBPANEL INTERACTIVO DE SOSPECHOSOS POR RUTA -->
+            <div id="panel-sospechosos">
+                <div class="cabecera-sospechosos">
+                    <strong>📂 REGISTRO DE SOSPECHOSOS POR RUTA</strong>
+                    <button type="button" class="btn-volver" onclick="alternarPanelSospechosos(false)">▲ Ocultar rejilla</button>
+                </div>
+                <div id="contenedor-grupos-sospechosos"></div>
+            </div>
+        </section>
+
+        <!-- CATEGORÍA 3: PISTAS -->
+        <section id="cat-pistas" class="seccion-categoria">
+            <h2 class="seccion-titulo">🔍 PISTAS</h2>
+            <div class="ficha-grid">
+                <article class="tarjeta-archivo">
+                    <h3>Clave inicial validada</h3>
+                    <div class="meta-ficha">Origen: Filtro de acceso</div>
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.5;">
+                        Las credenciales de acceso coinciden con el registro del archivo AS-024.
+                    </p>
+                </article>
+                <article class="tarjeta-archivo">
+                    <h3>Nota de la Central</h3>
+                    <div class="meta-ficha">Prioridad: Media</div>
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.5;">
+                        Conservar la contraseña sin compartirla; cada ruta de sospechosos tiene su propia clave de desbloqueo.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- CATEGORÍA 4: EVIDENCIAS -->
+        <section id="cat-evidencias" class="seccion-categoria">
+            <h2 class="seccion-titulo">🧪 EVIDENCIAS</h2>
+            <div class="ficha-grid">
+                <article class="tarjeta-archivo">
+                    <h3>EV-001 · Registro de entrada cifrado</h3>
+                    <div class="meta-ficha">Cadena de custodia: Verificada</div>
+                    <p style="margin: 0; font-size: 0.92rem; line-height: 1.5;">
+                        Log de validación de sesión sin anomalías detectadas.
+                    </p>
+                </article>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- MODAL AMPLIADO CON GIRO 3D PARA FICHA DE SOSPECHOSO -->
+<div id="modal-sospechoso" class="modal-overlay" onclick="cerrarModalSospechoso(event)">
+    <div class="escena-giro" onclick="event.stopPropagation()">
+        <div id="tarjeta-giro" class="tarjeta-giro">
+            <!-- CARA FRONTAL (SILUETA ANTES DEL GIRO) -->
+            <div class="cara-modal cara-frente">
+                <div class="silueta-avatar" style="width: 110px; height: 110px;">
+                    <svg viewBox="0 0 64 64" aria-hidden="true">
+                        <path d="M20 8c-3 0-5 5-5 12 0 4 1 7 3 9-3 3-5 7-5 11 0 9 8 15 19 15s19-6 19-15c0-4-2-8-5-11 2-2 3-5 3-9 0-7-2-12-5-12-3 0-5 5-6 10-2-.5-4-.8-6-.8s-4 .3-6 .8c-1-5-3-10-6-10z"/>
+                    </svg>
+                </div>
+                <div style="font-weight: bold; letter-spacing: 2px; color: #b83b3b;">DESCIFRANDO EXPEDIENTE...</div>
+            </div>
+
+            <!-- CARA TRASERA (INFORMACIÓN Y FOTO GRANDE TRAS EL GIRO) -->
+            <div class="cara-modal cara-dorso" id="contenido-dorso-sospechoso"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EXPEDIENTE_CORRECTO = "as-024";
+    const CONTRASENA_CORRECTA = "asccyfml";
+
+    const GRUPOS_SOSPECHOSOS = [
+        {
+            id: "ruta-norte",
+            titulo: "Ruta Norte",
+            clave: "lcb",
+            sospechosos: [
+                {
+                    id: "norte-1",
+                    codigo: "NORTE-01",
+                    lugar: "Lago",
+                    nombre: "Ambrose Walnut y Nicola Splashy",
+                    foto: "lago.jpg",
+                    iniciales: "AW · NS",
+                    rol: "Localizados juntos en el Lago",
+                    coartada: "Pendiente de tomar declaración conjunta sobre su presencia junto al embarcadero.",
+                    notas: "Avistados por las agentes durante el rastreo de la Ruta Norte."
+                },
+                {
+                    id: "norte-2",
+                    codigo: "NORTE-02",
+                    lugar: "Castillo",
+                    nombre: "Liberty Harvey",
+                    foto: "castillo.jpg",
+                    iniciales: "LH",
+                    rol: "Localizada en el Castillo",
+                    coartada: "Asegura haber permanecido en los alrededores del castillo.",
+                    notas: "Registrada en el segundo punto de control de la Ruta Norte."
+                },
+                {
+                    id: "norte-3",
+                    codigo: "NORTE-03",
+                    lugar: "Bosque",
+                    nombre: "John Splashy",
+                    foto: "bosque.jpg",
+                    iniciales: "JS",
+                    rol: "Localizado en el Bosque",
+                    coartada: "Afirma estar recorriendo los senderos del bosque.",
+                    notas: "Tercer avistamiento confirmado en la Ruta Norte."
+                }
+            ]
+        },
+        {
+            id: "ruta-centro",
+            titulo: "Ruta Centro",
+            clave: "cap",
+            sospechosos: [
+                {
+                    id: "centro-1",
+                    codigo: "CENTRO-01",
+                    lugar: "Colegio",
+                    nombre: "Ryan Persian",
+                    foto: "colegio.jpg",
+                    iniciales: "RP",
+                    rol: "Localizado en el Colegio",
+                    coartada: "Visto en el recinto del colegio durante la inspección de la zona céntrica.",
+                    notas: "Primer sospechoso identificado en la Ruta Centro."
+                },
+                {
+                    id: "centro-2",
+                    codigo: "CENTRO-02",
+                    lugar: "Ayuntamiento",
+                    nombre: "Vincent Husky",
+                    foto: "ayuntamiento.jpg",
+                    iniciales: "VH",
+                    rol: "Localizado en el Ayuntamiento",
+                    coartada: "Situado en las inmediaciones del ayuntamiento.",
+                    notas: "Segundo sospechoso identificado en la Ruta Centro."
+                },
+                {
+                    id: "centro-3",
+                    codigo: "CENTRO-03",
+                    lugar: "Plaza",
+                    nombre: "Catherine Periwinkle",
+                    foto: "plaza.jpg",
+                    iniciales: "CP",
+                    rol: "Localizada en la Plaza",
+                    coartada: "Encontrada en la plaza principal de la aldea.",
+                    notas: "Tercer sospechoso identificado en la Ruta Centro."
+                }
+            ]
+        },
+        {
+            id: "ruta-sur",
+            titulo: "Ruta Sur",
+            clave: "fpc",
+            sospechosos: [
+                {
+                    id: "sur-1",
+                    codigo: "SUR-01",
+                    lugar: "Floristería",
+                    nombre: "Miranda Maple",
+                    foto: "floristeria.jpg",
+                    iniciales: "MM",
+                    rol: "Localizada en la Floristería",
+                    coartada: "Atendiendo o visitando la floristería del sector sur.",
+                    notas: "Primer sospechoso identificado en la Ruta Sur."
+                },
+                {
+                    id: "sur-2",
+                    codigo: "SUR-02",
+                    lugar: "Peluquería",
+                    nombre: "Linnea Husky y Sophie Snow",
+                    foto: "peluqueria.jpg",
+                    iniciales: "LH · SS",
+                    rol: "Localizadas juntas en la Peluquería",
+                    coartada: "Ambas coincidieron en la peluquería durante el rastreo del sector sur.",
+                    notas: "Segundo punto de avistamiento de la Ruta Sur."
+                },
+                {
+                    id: "sur-3",
+                    codigo: "SUR-03",
+                    lugar: "Cafetería",
+                    nombre: "Sharon Fennec",
+                    foto: "cafeteria.jpg",
+                    iniciales: "SF",
+                    rol: "Localizada en la Cafetería",
+                    coartada: "Encontrada en la cafetería al final del recorrido sur.",
+                    notas: "Tercer sospechoso identificado en la Ruta Sur."
+                }
+            ]
+        }
+    ];
+
+    const STORAGE_KEY_GRUPOS = "as024_rutas_desbloqueadas";
+    const STORAGE_KEY_REVELADOS = "as024_sospechosos_revelados";
+
+    let gruposDesbloqueados = new Set(
+        JSON.parse(localStorage.getItem(STORAGE_KEY_GRUPOS) || "[]")
+    );
+    let sospechososRevelados = new Set(
+        JSON.parse(localStorage.getItem(STORAGE_KEY_REVELADOS) || "[]")
+    );
+
+    function guardarProgreso() {
+        localStorage.setItem(STORAGE_KEY_GRUPOS, JSON.stringify([...gruposDesbloqueados]));
+        localStorage.setItem(STORAGE_KEY_REVELADOS, JSON.stringify([...sospechososRevelados]));
+    }
+
+    const COMUNICACIONES = [
+        {
+            id: "MSG-003",
+            fecha: "Actualización de fase",
+            remitente: "Central de Inteligencia",
+            esNueva: true,
+            texto: `Agente Losada:
+
+Te escribimos para comunicarte los siguientes avances en la investigación.
+
+Ya hemos habilitado tu acceso completo a los demás menús de este portal (Expedientes, Pistas y Evidencias), así como el registro de sospechosos localizados en la aldea.
+
+En cada uno de los expedientes encontrarás información relevante para que vayas cruzando datos, contrastando ubicaciones y atando cabos sobre lo ocurrido. Utiliza las claves correspondientes a cada ruta para desbloquear y revisar cada perfil con detenimiento.
+
+La investigación entra ahora en su fase decisiva. Mucha suerte con las pesquisas, agente.
+
+Fin de la comunicación.
+
+P.D.: Te hemos hecho llegar en físico un paquete con material adicional que quizá te sirva de ayuda para contrastar fechas y comunicaciones recientes.`
+        },
+        {
+            id: "MSG-002",
+            fecha: "Mensaje inicial de acceso",
+            remitente: "Central de Inteligencia",
+            esNueva: false,
+            texto: `Si estás leyendo este mensaje, significa que has utilizado las credenciales correctamente y has conseguido averiguar la contraseña de acceso.
+
+Enhorabuena, agente. Has superado el primer filtro de seguridad.
+
+A partir de ahora, recuerda que la contraseña es personal e intransferible. No debes compartirla con nadie y es fundamental que la conserves en un lugar seguro. No la olvides: sin ella no podrás volver a acceder al portal.
+
+Por el momento, el archivo permanece en fase de espera y todavía no hay acciones ni nuevas funciones disponibles en la página. Sin embargo, la investigación sigue avanzando: ya hemos localizado a varios sospechosos y estamos recopilando información para completar los expedientes correspondientes.
+
+El caso continúa abierto y todavía quedan muchos datos por esclarecer. Mantente alerta y conserva este mensaje. Recibirás una notificación de la central en cuanto se habiliten nuevas secciones y puedas continuar con tus labores de investigación.
+
+Por ahora, tu acceso ha sido validado. La siguiente fase está pendiente de autorización.
+
+Fin de la comunicación.`
+        },
+        {
+            id: "MSG-001",
+            fecha: "Archivo previo",
+            remitente: "Central de Inteligencia",
+            esNueva: false,
+            texto: `Aviso preliminar del sistema: el expediente AS-024 ha sido preasignado. Se requiere validación de credenciales para desbloquear las comunicaciones activas.`
+        }
+    ];
+
+    let mensajeActivoYaEscrito = false;
+
+    function svgSilueta() {
+        return `
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M20 8c-3 0-5 5-5 12 0 4 1 7 3 9-3 3-5 7-5 11 0 9 8 15 19 15s19-6 19-15c0-4-2-8-5-11 2-2 3-5 3-9 0-7-2-12-5-12-3 0-5 5-6 10-2-.5-4-.8-6-.8s-4 .3-6 .8c-1-5-3-10-6-10z"/>
+            </svg>
+        `;
+    }
+
+    function avatarReveladoHTML(sosp) {
+        if (sosp.foto) {
+            return `<img src="${sosp.foto}" alt="${sosp.nombre}" onerror="this.outerHTML='<span style=\'font-weight:bold;color:#4a2c16;font-size:0.95rem;\'>${sosp.iniciales}</span>'">`;
+        }
+        return `<span style="font-weight:bold;color:#4a2c16;font-size:0.95rem;">${sosp.iniciales}</span>`;
+    }
+
+    function fotoGrandeModalHTML(sosp) {
+        if (sosp.foto) {
+            return `<img src="${sosp.foto}" alt="${sosp.nombre}" onerror="this.outerHTML='<div style=\'text-align:center;color:#4a2c16;\'><div style=\'font-size:2rem;font-weight:bold;\'>${sosp.iniciales}</div><div style=\'font-size:0.8rem;color:#8c583a;margin-top:4px;\'>(${sosp.foto})</div></div>'">`;
+        }
+        return `<span style="font-size:2rem;font-weight:bold;color:#4a2c16;">${sosp.iniciales}</span>`;
+    }
+
+    function escribirTexto(elemento, texto, velocidad = 25, alTerminar = null) {
+        clearInterval(elemento.intervaloTyping);
+        elemento.textContent = "";
+        elemento.classList.add("cursor");
+        let i = 0;
+
+        elemento.intervaloTyping = setInterval(() => {
+            elemento.textContent += texto.charAt(i);
+            i++;
+            if (i >= texto.length) {
+                clearInterval(elemento.intervaloTyping);
+                elemento.classList.remove("cursor");
+                if (alTerminar) alTerminar();
+            }
+        }, velocidad);
+    }
+
+    function renderizarComunicaciones(animarUltimo = false) {
+        const activaCont = document.getElementById("comunicacion-activa");
+        const historialCont = document.getElementById("historial-comunicaciones");
+
+        const ultimo = COMUNICACIONES[0];
+        const previos = COMUNICACIONES.slice(1);
+
+        activaCont.innerHTML = `
+            <div class="caja-comunicacion">
+                <div class="cabecera-mensaje">
+                    <span class="etiqueta-nueva">● ${ultimo.esNueva ? "NUEVA COMUNICACIÓN" : "ÚLTIMA COMUNICACIÓN"}</span>
+                    <span style="font-size: 0.85rem; color: #8c583a;"><strong>DE:</strong> ${ultimo.remitente} · ${ultimo.id}</span>
+                </div>
+                <p id="texto-comunicacion-activa" class="texto-comunicacion"></p>
+            </div>
+        `;
+
+        const destino = document.getElementById("texto-comunicacion-activa");
+        if (animarUltimo && !mensajeActivoYaEscrito) {
+            escribirTexto(destino, ultimo.texto, 15, () => {
+                mensajeActivoYaEscrito = true;
+            });
+        } else {
+            destino.textContent = ultimo.texto;
+        }
+
+        if (previos.length === 0) {
+            historialCont.innerHTML = "";
+            return;
+        }
+
+        historialCont.innerHTML = `
+            <div class="historial-titulo">Mensajes previos guardados (${previos.length})</div>
+            ${previos.map(msg => `
+                <details class="mensaje-previo">
+                    <summary>
+                        <span><span class="etiqueta-archivo">ARCHIVADO</span> ${msg.id} — ${msg.remitente}</span>
+                        <span style="font-size: 0.82rem; color: #8c583a;">${msg.fecha}</span>
+                    </summary>
+                    <div class="cuerpo-previo">${msg.texto}</div>
+                </details>
+            `).join("")}
+        `;
+    }
+
+    function alternarPanelSospechosos(mostrar) {
+        const panel = document.getElementById("panel-sospechosos");
+        panel.style.display = mostrar ? "block" : "none";
+        if (mostrar) {
+            renderizarGruposSospechosos();
+        }
+    }
+
+    function renderizarGruposSospechosos() {
+        const contenedor = document.getElementById("contenedor-grupos-sospechosos");
+        contenedor.innerHTML = GRUPOS_SOSPECHOSOS.map((grupo, gIdx) => {
+            const desbloqueado = gruposDesbloqueados.has(grupo.id);
+            return `
+                <div class="grupo-sospechosos" id="bloque-${grupo.id}">
+                    <div class="cabecera-grupo">
+                        <h4>${grupo.titulo}</h4>
+                        <span class="badge-bloqueo ${desbloqueado ? "abierto" : "cerrado"}">
+                            ${desbloqueado ? "RUTA DESBLOQUEADA" : "RUTA BLOQUEADA"}
+                        </span>
+                    </div>
+
+                    ${!desbloqueado ? `
+                        <form class="form-clave-grupo" onsubmit="desbloquearGrupo(event, '${grupo.id}')">
+                            <input type="password" id="input-${grupo.id}" placeholder="Clave para ${grupo.titulo}" required>
+                            <button type="submit">DESBLOQUEAR</button>
+                        </form>
+                        <div class="error-grupo" id="error-${grupo.id}">Clave incorrecta para ${grupo.titulo}.</div>
+                    ` : ""}
+
+                    <div class="grid-caras">
+                        ${grupo.sospechosos.map((sosp, sIdx) => {
+                            const yaRevelado = desbloqueado && sospechososRevelados.has(sosp.id);
+                            return `
+                                <div class="carta-sospechoso ${desbloqueado ? (yaRevelado ? "revelada" : "") : "bloqueada"}"
+                                     onclick="alPincharSospechoso(${gIdx}, ${sIdx})">
+                                    ${yaRevelado ? `<div class="lugar-etiqueta">${sosp.lugar}</div>` : ""}
+                                    <div class="silueta-avatar">
+                                        ${yaRevelado ? avatarReveladoHTML(sosp) : svgSilueta()}
+                                    </div>
+                                    <div class="codigo-sospechoso">
+                                        ${yaRevelado ? sosp.nombre : sosp.codigo}
+                                    </div>
+                                    <div class="sub-sospechoso">
+                                        ${!desbloqueado
+                                            ? "Requiere clave de ruta"
+                                            : (yaRevelado ? "Desbloqueado · Ver ficha" : "Pulsa para girar y revelar")}
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function desbloquearGrupo(event, grupoId) {
+        event.preventDefault();
+        const grupo = GRUPOS_SOSPECHOSOS.find(g => g.id === grupoId);
+        const input = document.getElementById(`input-${grupoId}`);
+        const error = document.getElementById(`error-${grupoId}`);
+        const valor = input.value.toLowerCase().trim();
+
+        if (grupo && valor === grupo.clave.toLowerCase()) {
+            gruposDesbloqueados.add(grupoId);
+            guardarProgreso();
+            renderizarGruposSospechosos();
+        } else {
+            error.style.display = "block";
+            input.focus();
+        }
+    }
+
+    function alPincharSospechoso(gIdx, sIdx) {
+        const grupo = GRUPOS_SOSPECHOSOS[gIdx];
+        if (!gruposDesbloqueados.has(grupo.id)) {
+            const input = document.getElementById(`input-${grupo.id}`);
+            const error = document.getElementById(`error-${grupo.id}`);
+            if (error) {
+                error.textContent = `Introduce primero la contraseña de ${grupo.titulo} para inspeccionar esta ficha.`;
+                error.style.display = "block";
+            }
+            if (input) input.focus();
+            return;
+        }
+
+        const sosp = grupo.sospechosos[sIdx];
+
+        if (!sospechososRevelados.has(sosp.id)) {
+            sospechososRevelados.add(sosp.id);
+            guardarProgreso();
+            renderizarGruposSospechosos();
+        }
+
+        const modal = document.getElementById("modal-sospechoso");
+        const tarjeta = document.getElementById("tarjeta-giro");
+        const dorso = document.getElementById("contenido-dorso-sospechoso");
+
+        dorso.innerHTML = `
+            <div class="dorso-foto-grande">
+                ${fotoGrandeModalHTML(sosp)}
+            </div>
+            <div class="dorso-titulo-bloque">
+                <span class="etiqueta-nueva">${grupo.titulo} · ${sosp.lugar}</span>
+                <h3 style="margin: 6px 0 0 0; font-size: 1.08rem; color: #4a2c16;">${sosp.nombre}</h3>
+            </div>
+            <div class="dorso-datos">
+                <p><strong>Ubicación de avistamiento:</strong> ${sosp.lugar} (${grupo.titulo})</p>
+                <p><strong>Estado en expediente:</strong> ${sosp.rol}</p>
+                <p><strong>Coartada declarada:</strong> ${sosp.coartada}</p>
+                <p><strong>Notas de investigación:</strong> ${sosp.notas}</p>
+            </div>
+            <button type="button" class="btn-cerrar-modal" onclick="cerrarModalSospechoso()">CERRAR FICHA</button>
+        `;
+
+        tarjeta.classList.remove("girada");
+        modal.classList.add("visible");
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                tarjeta.classList.add("girada");
+            });
+        });
+    }
+
+    function cerrarModalSospechoso(event) {
+        if (event && event.target !== document.getElementById("modal-sospechoso")) return;
+        const modal = document.getElementById("modal-sospechoso");
+        const tarjeta = document.getElementById("tarjeta-giro");
+        tarjeta.classList.remove("girada");
+        setTimeout(() => {
+            modal.classList.remove("visible");
+        }, 220);
+    }
+
+    function cambiarCategoria(nombreCategoria) {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.classList.toggle("activa", btn.dataset.tab === nombreCategoria);
+        });
+        document.querySelectorAll(".seccion-categoria").forEach(sec => {
+            sec.classList.toggle("activa", sec.id === `cat-${nombreCategoria}`);
+        });
+    }
+
+    window.onload = () => {
+        escribirTexto(
+            document.getElementById("texto-bienvenida"),
+            "Introduzca el número de expediente y la contraseña:",
+            30
+        );
+    };
+
+    function verificarAcceso(event) {
+        event.preventDefault();
+        const exp = document.getElementById("num-expediente").value.toLowerCase().trim();
+        const pass = document.getElementById("clave-acceso").value.toLowerCase().trim();
+        const errorBox = document.getElementById("error-login");
+
+        if (exp === EXPEDIENTE_CORRECTO && pass === CONTRASENA_CORRECTA) {
+            document.getElementById("pantalla-login").style.display = "none";
+            document.getElementById("panel-investigacion").style.display = "block";
+            cambiarCategoria("comunicaciones");
+            renderizarComunicaciones(true);
+        } else {
+            errorBox.style.display = "block";
+            escribirTexto(errorBox, "⚠️ Expediente o contraseña incorrectos. Acceso denegado.", 20);
+        }
+    }
+</script>
+
+</body>
+</html>
