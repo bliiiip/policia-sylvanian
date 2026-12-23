@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aldea Sylvanian - Departamento de Investigación</title>
+    <style>
+        body {
+            background-color: #e6d5b8;
+            background-image: radial-gradient(#d4be98 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #5c3a21;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        .expediente {
+            max-width: 720px;
+            width: 100%;
+            border: 3px double #8c583a;
+            padding: 25px;
+            background-color: #f4e8d1;
+            box-shadow: 0 8px 20px rgba(92, 58, 33, 0.25);
+            border-radius: 4px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            color: #4a2c16;
+        }
+        .subtitulo {
+            font-size: 0.9rem;
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .sello {
+            display: inline-block;
+            color: #b83b3b;
+            border: 3px solid #b83b3b;
+            padding: 4px 14px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            transform: rotate(-4deg);
+            margin: 8px 0 18px 0;
+            border-radius: 4px;
+        }
+        input {
+            width: 85%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            color: #4a2c16;
+            font-family: inherit;
+            font-size: 1rem;
+            text-align: center;
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #b83b3b;
+            box-shadow: 0 0 8px rgba(184, 59, 59, 0.35);
+            background-color: #fffdf9;
+        }
+        button {
+            margin-top: 12px;
+            padding: 12px 25px;
+            background: #b83b3b;
+            color: #fbf5e9;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border-radius: 4px;
+        }
+        button:hover { background: #962d2d; }
+
+        /* PANEL PRINCIPAL */
+        #panel-investigacion {
+            display: none;
+            text-align: left;
+        }
+        .cabecera-expediente {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 0.92rem;
+        }
+        .cabecera-expediente p { margin: 0; }
+        .etiqueta-estado {
+            background-color: #f2b8b5;
+            padding: 2px 8px;
+            color: #7a1c1c;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        /* MENÚ DE CATEGORÍAS */
+        .menu-categorias {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+            border-bottom: 2px solid #8c583a;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            margin-top: 0;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            background: #e6d5b8;
+            color: #4a2c16;
+            border: 2px solid #8c583a;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn:hover { background: #d8c29e; }
+        .tab-btn.activa {
+            background: #b83b3b;
+            color: #fbf5e9;
+            border-color: #b83b3b;
+        }
+        /* Resolución: acceso diferenciado en una segunda línea, sin animación */
+        .menu-categorias .tab-btn:last-child {
+            flex: 0 0 min(100%, 390px);
+            margin: 7px auto 0;
+            padding: 15px 22px;
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            color: #713b32;
+            background: #f8eee5;
+            border: 2px solid #a85a58;
+            border-radius: 7px;
+            box-shadow: 0 3px 0 rgba(133,65,60,.18);
+        }
+        .menu-categorias .tab-btn:last-child:hover,
+        .menu-categorias .tab-btn:last-child.activa {
+            color: #fffaf5;
+            background: #a64b50;
+            border-color: #87363d;
+            box-shadow: 0 3px 0 #77323a;
+        }
+
+        .seccion-categoria { display: none; }
+        .seccion-categoria.activa { display: block; }
+        .seccion-titulo {
+            text-align: center;
+            font-size: 1.12rem;
+            letter-spacing: 2px;
+            color: #4a2c16;
+            margin: 0 0 14px 0;
+        }
+
+        /* COMUNICACIONES */
+        .caja-comunicacion {
+            margin-top: 12px;
+            padding: 18px;
+            border: 2px solid #b83b3b;
+            background: #fbf5e9;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .caja-comunicacion.urgente {
+            border: 4px solid #a31313;
+            background: linear-gradient(110deg, #fff0e8, #f5c5b9, #fff0e8);
+            box-shadow: 0 0 0 3px rgba(179, 38, 38, 0.2), 0 0 22px rgba(179, 38, 38, 0.42);
+            animation: pulsoAlerta 1.15s ease-in-out infinite;
+        }
+        .caja-comunicacion.urgente .etiqueta-nueva {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #a31313;
+            color: #fff;
+            padding: 8px 13px;
+            font-size: 0.92rem;
+            font-weight: 900;
+            letter-spacing: 1.35px;
+            border: 2px solid #fff;
+            outline: 2px solid #a31313;
+            border-radius: 4px;
+            text-shadow: 0 1px 1px rgba(0,0,0,.25);
+            animation: parpadeoNuevo 1s steps(2, start) infinite;
+        }
+        .caja-comunicacion.urgente .etiqueta-nueva::before {
+            content: "✦";
+            font-size: 1.15rem;
+        }
+        @keyframes parpadeoNuevo {
+            0%, 100% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.28); transform: scale(1.035); }
+        }
+        @keyframes pulsoAlerta {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(179, 38, 38, 0.12), 0 0 10px rgba(179, 38, 38, 0.22); }
+            50% { box-shadow: 0 0 0 5px rgba(179, 38, 38, 0.18), 0 0 23px rgba(179, 38, 38, 0.48); }
+        }
+        .caja-comunicacion.abierta {
+            border: 1px dashed #8c583a;
+            cursor: default;
+        }
+        .caja-comunicacion:not(.abierta):hover {
+            background: #fffdf9;
+        }
+        .cabecera-mensaje {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d4be98;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .etiqueta-nueva {
+            background-color: #b83b3b;
+            color: #fbf5e9;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 3px;
+        }
+        .etiqueta-archivo {
+            background-color: #d4be98;
+            color: #4a2c16;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+        .metadatos-carta {
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #4a2c16;
+        }
+        .aviso-abrir {
+            margin-top: 10px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            color: #b83b3b;
+        }
+        .texto-comunicacion {
+            white-space: pre-line;
+            line-height: 1.55;
+            font-size: 0.93rem;
+            margin: 14px 0 0 0;
+            padding-top: 14px;
+            border-top: 1px dashed #d4be98;
+            color: #4a2c16;
+            display: none;
+        }
+        .historial-titulo {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #8c583a;
+            margin: 22px 0 10px 0;
+            border-bottom: 1px solid #8c583a;
+            padding-bottom: 4px;
+        }
+        .mensaje-previo {
+            background: #efe2c8;
+            border: 1px solid #b89872;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            padding: 12px 14px;
+        }
+        .mensaje-previo summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #4a2c16;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .mensaje-previo .cuerpo-previo {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #b89872;
+            white-space: pre-line;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        /* EXPEDIENTES Y SOSPECHOSOS */
+        .grupo-ruta {
+            background: #fbf5e9;
+            border: 1px solid #8c583a;
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        .cabecera-ruta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px dashed #8c583a;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .cabecera-ruta h3 {
+            margin: 0;
+            font-size: 1.02rem;
+            color: #4a2c16;
+        }
+        .form-ruta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .form-ruta input {
+            width: 220px;
+            padding: 8px 10px;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        .form-ruta button {
+            margin: 0;
+            padding: 9px 14px;
+            font-size: 0.85rem;
+        }
+        .grid-sospechosos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
+        }
+        .carta-sospechoso {
+            background: #efe2c8;
+            border: 2px solid #8c583a;
+            border-radius: 4px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .carta-sospechoso.bloqueada {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .carta-sospechoso:not(.bloqueada):hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(92, 58, 33, 0.2);
+        }
+        .silueta-avatar {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 10px auto;
+            border-radius: 50%;
+            background: #d4be98;
+            border: 2px solid #8c583a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .silueta-avatar svg {
+            width: 60px;
+            height: 60px;
+            fill: #5c3a21;
+        }
+        .silueta-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .codigo-ficha {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #4a2c16;
+        }
+        .nombre-ficha {
+            font-size: 0.86rem;
+            font-weight: bold;
+            color: #7a1c1c;
+            margin-top: 4px;
+        }
+
+        /* MODAL AMPLIADO DE SOSPECHOSO Y EVIDENCIA */
+        .modal-fondo {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 25, 10, 0.72);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-fondo.visible {
+            display: flex;
+        }
+        .modal-tarjeta {
+            background: #f4e8d1;
+            border: 3px double #8c583a;
+            border-radius: 6px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 20px;
+            text-align: left;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+            animation: girarEntrada 0.38s ease;
+        }
+        @keyframes girarEntrada {
+            from { transform: perspective(800px) rotateY(-75deg) scale(0.85); opacity: 0; }
+            to { transform: perspective(800px) rotateY(0deg) scale(1); opacity: 1; }
+        }
+        .foto-grande-modal {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border: 2px solid #8c583a;
+            border-radius: 4px;
+            background: #d4be98;
+            display: block;
+            margin-bottom: 14px;
+        }
+        .foto-evidencia-modal {
+            width: 100%;
+            max-height: 420px;
+            object-fit: contain;
+            border: 2px solid #8c583a;
+            border-radius: 4px;
+            background: #fbf5e9;
+            display: block;
+            margin-bottom: 14px;
+        }
+        .evidencia-ampliable {
+            cursor: zoom-in;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .evidencia-ampliable:hover {
+            transform: scale(1.01);
+            box-shadow: 0 4px 14px rgba(74,44,22,0.22);
+        }
+        .galeria-evidencia {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 9px;
+            margin-top: 8px;
+        }
+        .galeria-evidencia img {
+            width: 100%;
+            max-height: 58vh;
+            min-height: 180px;
+            object-fit: contain;
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            border-radius: 4px;
+        }
+        .galeria-flecha {
+            border: 1px solid #8c583a;
+            border-radius: 4px;
+            background: #ead8b9;
+            color: #4a2c16;
+            font-size: 1.25rem;
+            padding: 9px 11px;
+            cursor: pointer;
+        }
+        .galeria-contador {
+            text-align: center;
+            color: #6d4a31;
+            font-size: 0.82rem;
+            margin-top: 8px;
+            letter-spacing: 0.08em;
+        }
+        .caja-declaracion {
+            background: #fbf5e9;
+            border: 1px dashed #8c583a;
+            padding: 14px;
+            border-radius: 4px;
+            white-space: pre-line;
+            line-height: 1.55;
+            font-size: 0.92rem;
+            margin-top: 8px;
+        }
+        .cuenta-atras-box {
+            background: #efe2c8;
+            border: 1px solid #8c583a;
+            padding: 12px;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #7a1c1c;
+        }
+
+        /* EVIDENCIAS */
+        .grid-evidencias {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+        }
+        .tarjeta-evidencia {
+            background: #fbf5e9;
+            border: 2px solid #8c583a;
+            border-radius: 4px;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .tarjeta-evidencia.desbloqueada {
+            border-color: #b83b3b;
+            background: #fffdf9;
+        }
+        .icono-evidencia {
+            font-size: 2rem;
+            font-weight: bold;
+            width: 56px;
+            height: 56px;
+            line-height: 56px;
+            margin: 0 auto 8px auto;
+            border-radius: 50%;
+            background: #e6d5b8;
+            border: 2px solid #8c583a;
+            color: #4a2c16;
+        }
+        .tarjeta-evidencia.desbloqueada .icono-evidencia {
+            background: #b83b3b;
+            color: #fbf5e9;
+            border-color: #b83b3b;
+        }
+        .reloj-evidencia {
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #7a1c1c;
+            margin-top: 6px;
+        }
+        .reloj-evidencia.lista {
+            color: #2e6b34;
+        }
+
+        /* CENTRAL DE PISTAS */
+        .caja-pistas-estado, .caja-resolucion {
+            background: #fbf5e9;
+            border: 1px dashed #8c583a;
+            padding: 18px;
+            border-radius: 4px;
+            line-height: 1.6;
+            font-size: 0.93rem;
+        }
+
+        /* El terminal oscuro se reserva para introducir y analizar consultas. */
+        .caja-pistas-estado {
+            background: #fbf5e9;
+            color: #594333;
+            border: 1px dashed #b99a72;
+        }
+        .terminal-consulta {
+            position: relative;
+            overflow: hidden;
+            margin: -2px -2px 0;
+            padding: 15px;
+            background: linear-gradient(145deg, #090e12 0%, #111b20 55%, #071015 100%);
+            color: #b7d7c7;
+            border: 1px solid #315447;
+            border-radius: 3px;
+            box-shadow: inset 0 0 28px rgba(0, 0, 0, .62), 0 5px 18px rgba(0,0,0,.18);
+            font-family: "Courier New", monospace;
+            letter-spacing: .015em;
+        }
+        .terminal-consulta::before {
+            content: "SYLVANIAN POLICE  //  SECURE TERMINAL  //  AS-024";
+            display: block;
+            margin: -15px -15px 16px;
+            padding: 9px 14px;
+            background: #17272a;
+            border-bottom: 1px solid #315447;
+            color: #74d6a5;
+            font-size: .72rem;
+            letter-spacing: .11em;
+        }
+        .terminal-consulta p { color: #b7d7c7; }
+        .terminal-consulta p strong { color: #7ff0b2; text-shadow: 0 0 8px rgba(87, 255, 164, .25); }
+        .terminal-consulta .aviso-pistas { color: #729889; }
+        .consulta-pistas input {
+            background: #050a0d;
+            color: #a9f5c7;
+            border: 1px solid #426b59;
+            border-radius: 2px;
+            font-family: "Courier New", monospace;
+            box-shadow: inset 0 0 10px rgba(0,0,0,.65);
+        }
+        .consulta-pistas input::placeholder { color: #648274; }
+        .consulta-pistas input:focus {
+            outline: 1px solid #6bd99e;
+            border-color: #6bd99e;
+            box-shadow: 0 0 0 2px rgba(107,217,158,.12), inset 0 0 10px rgba(0,0,0,.65);
+        }
+        .consulta-pistas button {
+            background: #173c30;
+            color: #a8f4c3;
+            border: 1px solid #4d9b70;
+            border-radius: 2px;
+            font-family: "Courier New", monospace;
+            letter-spacing: .06em;
+        }
+        .consulta-pistas button:hover { background: #20533e; }
+        .estado-analisis { color: #83e9ad; }
+        .consulta-pistas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .consulta-pistas input {
+            flex: 1 1 260px;
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            text-align: left;
+        }
+        .consulta-pistas button {
+            margin: 0;
+            padding: 11px 16px;
+            font-size: 0.88rem;
+        }
+        .estado-analisis {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border: 1px solid #315447;
+            background: #050a0d;
+            color: #83e9ad;
+            font-family: "Courier New", monospace;
+            font-size: 0.86rem;
+            text-align: left;
+            box-shadow: inset 0 0 14px rgba(0,0,0,.7);
+        }
+        .estado-analisis::before {
+            content: ">> PROCESO DE ANÁLISIS";
+            display: block;
+            margin-bottom: 8px;
+            color: #648d79;
+            font-size: .68rem;
+            letter-spacing: .12em;
+        }
+        .estado-analisis.visible { animation: terminalGlow .35s ease-out; }
+        @keyframes terminalGlow {
+            from { box-shadow: inset 0 0 14px rgba(0,0,0,.7), 0 0 12px rgba(108,230,160,.25); }
+            to { box-shadow: inset 0 0 14px rgba(0,0,0,.7), 0 0 0 rgba(108,230,160,0); }
+        }
+        .estado-analisis.visible { display: block; }
+        .campo-escaneable {
+            position: relative;
+            flex: 1 1 260px;
+            min-width: 0;
+        }
+        .campo-escaneable input { width: 100%; box-sizing: border-box; }
+        .campo-escaneable.escaneando input {
+            color: transparent !important;
+            caret-color: #a9f5c7;
+        }
+        .texto-sobre-input {
+            display: none;
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            overflow: hidden;
+            white-space: pre;
+            pointer-events: none;
+            font: inherit;
+            letter-spacing: inherit;
+            color: #547263;
+        }
+        .campo-escaneable.escaneando .texto-sobre-input { display: block; }
+        .texto-sobre-input span { color: #547263; transition: color .08s linear, text-shadow .08s linear; }
+        .texto-sobre-input span.analizada { color: #91c9a9; }
+        .texto-sobre-input span.escaneando {
+            color: #d4ffe3;
+            text-shadow: 0 0 7px rgba(105,255,170,.95), 0 0 13px rgba(105,255,170,.55);
+        }
+        .texto-sobre-input::after {
+            content: "";
+            position: absolute;
+            top: -5px;
+            bottom: -5px;
+            left: var(--scan-x, 0%);
+            width: 3px;
+            background: #8dffc0;
+            box-shadow: 0 0 7px 2px rgba(105,255,170,.8);
+            opacity: .9;
+        }
+        .historial-consultas {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: #fffdf8;
+            border: 1px solid #d9cbb7;
+            border-radius: 6px;
+            color: #594333;
+        }
+        .historial-consultas h3 {
+            margin: 0 0 9px;
+            color: #754a35;
+            font-size: .94rem;
+        }
+        .lista-historial-consultas { display: grid; gap: 8px; }
+        .entrada-historial {
+            padding: 9px 11px;
+            border-left: 3px solid #b9a58a;
+            background: #f7f1e8;
+            border-radius: 3px;
+            overflow-wrap: anywhere;
+            font-size: .84rem;
+        }
+        .entrada-historial strong { color: #765238; }
+        .entrada-historial .resultado-historial { display: block; margin-top: 3px; color: #55705f; }
+        .historial-vacio { margin: 0; color: #897a69; font-size: .84rem; }
+        .lista-pistas-desbloqueadas {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .tarjeta-pista {
+            padding: 13px 16px;
+            background: linear-gradient(135deg, #fffdf8, #f3eadb);
+            border: 1px solid #d6c3a5;
+            border-left: 4px solid #9a7652;
+            border-radius: 5px;
+            color: #594333;
+            transition: padding .25s ease, opacity .25s ease, box-shadow .25s ease;
+            scroll-margin-top: 24px;
+        }
+        .tarjeta-pista h3 { margin: 0 0 7px; color: #754a35; font-size: .98rem; }
+        .tarjeta-pista p { margin: 0; color: #594333; }
+        .tarjeta-pista.anterior { padding: 8px 13px; background: #f1e8da; border-left-color: #b9a58a; }
+        .tarjeta-pista.anterior h3 { margin: 0; font-size: .86rem; }
+        .tarjeta-pista.anterior p { display: none; }
+        .tarjeta-pista.anterior.expandida p { display: block; margin-top: 7px; }
+        .tarjeta-pista.anterior h3 { cursor: pointer; }
+        .tarjeta-pista.nueva { border-left-color: #a84248; box-shadow: 0 5px 18px rgba(120,65,48,.13); }
+        .aviso-pistas {
+            color: #765238;
+            font-size: 0.82rem;
+            margin: 10px 0 0;
+        }
+
+        /* RESOLUCIÓN DEL EXPEDIENTE — INFORME FINAL */
+        #cat-resolucion .seccion-titulo {
+            color: #713b32;
+            background: linear-gradient(110deg, #fff8eb, #f1dfc2 55%, #fff8eb);
+            border: 1px solid #c9a978;
+            border-left: 5px solid #a84248;
+            padding: 15px 12px;
+            border-radius: 7px;
+            text-shadow: none;
+            box-shadow: 0 4px 12px rgba(100,65,35,.09);
+        }
+        #cat-resolucion .caja-resolucion {
+            background: linear-gradient(135deg, #fffdf8, #f8f0e2);
+            color: #5b4332;
+            border: 1px solid #d8c5a6;
+            border-left: 5px solid #b64b50;
+            border-radius: 8px;
+            padding: 17px 18px;
+            box-shadow: 0 4px 13px rgba(100,65,35,.08);
+        }
+        #cat-resolucion .caja-resolucion p {
+            color: #634b3b;
+            line-height: 1.65;
+            font-size: .9rem;
+        }
+        .bloque-resolucion {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #fffefa, #f7f0e5);
+            color: #594638;
+            border: 1px solid #d9c6a8;
+            border-radius: 8px;
+            padding: 19px 17px 17px;
+            margin-top: 15px;
+            box-shadow: 0 5px 14px rgba(100,65,35,.09);
+        }
+        .bloque-resolucion::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #a84248, #d6ad69, #8a9e85);
+        }
+        .bloque-resolucion h3 {
+            margin: 0 0 10px;
+            color: #913d43;
+            font-size: .98rem;
+            letter-spacing: 1px;
+            line-height: 1.45;
+        }
+        .bloque-resolucion p {
+            margin: 0;
+            color: #695443;
+            font-size: .88rem;
+            line-height: 1.65;
+        }
+        .bloqueo-cuestionario {
+            margin-top: 14px;
+            padding: 14px;
+            background: #f2e7d5;
+            color: #715846;
+            border: 1px dashed #bd8a75;
+            border-radius: 6px;
+            text-align: center;
+            font-size: .84rem;
+            line-height: 1.6;
+        }
+        .bloqueo-cuestionario strong {
+            display: inline-block;
+            color: #963f45;
+            letter-spacing: .55px;
+            margin-bottom: 4px;
+        }
+        .preguntas-resolucion {
+            display: none;
+            margin: 14px 0 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: pregunta;
+            line-height: 1.55;
+        }
+        .preguntas-resolucion li {
+            counter-increment: pregunta;
+            position: relative;
+            margin: 9px 0;
+            padding: 12px 12px 12px 48px;
+            color: #594638;
+            background: #fffdf9;
+            border: 1px solid #e0d1b9;
+            border-radius: 6px;
+            font-size: .88rem;
+        }
+        .preguntas-resolucion li::before {
+            content: counter(pregunta, decimal-leading-zero);
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: #a04449;
+            font-size: .8rem;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+        .preguntas-resolucion.visible { display: block; }
+        #cat-resolucion .boton-preparada {
+            background: linear-gradient(135deg, #b84d52, #913840);
+            color: #fffaf2;
+            border: 1px solid #87333b;
+            box-shadow: 0 4px 12px rgba(120,45,50,.2);
+        }
+        #cat-resolucion .boton-preparada:disabled {
+            background: #e2d4bf;
+            color: #806b56;
+            border: 1px solid #c4ad8e;
+            opacity: 1;
+            filter: none;
+            box-shadow: none;
+        }
+        #cat-resolucion #estado-acceso-resolucion,
+        #cat-resolucion #aviso-resolucion-abierta { color: #765943; }
+        @media (max-width: 520px) {
+            .bloque-resolucion { padding: 17px 13px 14px; }
+            .preguntas-resolucion li { padding-left: 43px; }
+        }
+        .boton-preparada {
+            margin-top: 10px;
+            font-size: .82rem;
+            padding: 9px 13px;
+        }
+        .boton-preparada:disabled {
+            background: #8d8174;
+            color: #eee5d8;
+            border: 2px solid #6f6256;
+            cursor: not-allowed;
+            opacity: .82;
+            filter: grayscale(.65);
+            box-shadow: inset 0 0 0 2px rgba(255,255,255,.15);
+        }
+
+        .cursor::after {
+            content: "▋";
+            animation: parpadeo 0.8s infinite;
+            color: #b83b3b;
+            margin-left: 2px;
+        }
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    
+        .pregunta-interactiva textarea { display:block; width:100%; min-height:82px; box-sizing:border-box; margin:12px 0 8px; padding:10px; border:1px solid #cbb69a; border-radius:5px; background:#fffefa; color:#594638; font: .9rem 'Courier New',monospace; resize:vertical; }
+        .respuesta-oficial { margin-top:12px; padding:14px; text-align:left; background:#f3e8d8; border:1px solid #b99a76; border-left:4px solid #a84248; border-radius:6px; }
+        .respuesta-oficial h4 { margin:0 0 8px; color:#913d43; letter-spacing:.7px; }
+        .respuesta-oficial p { margin:5px 0; line-height:1.65; }
+
+        /* Presentación de hipótesis para las preguntas aún abiertas */
+        .panel-hipotesis { background:#f8eee0; border:2px solid #a87b54; padding:16px; margin-top:12px; border-radius:5px; }
+        .panel-hipotesis label { display:block; font-weight:bold; margin:12px 0 5px; }
+        .panel-hipotesis textarea, .panel-hipotesis select { width:100%; box-sizing:border-box; padding:10px; background:#fffaf2; border:1px solid #8c583a; color:#4a2c16; font-family:inherit; border-radius:4px; }
+        .panel-hipotesis textarea { min-height:95px; resize:vertical; }
+        .zona-imagen-culpable { border:2px dashed #a87b54; padding:14px; text-align:center; margin-top:10px; background:#fffaf2; border-radius:4px; cursor:pointer; }
+        .zona-imagen-culpable img { max-width:100%; max-height:220px; display:block; margin:10px auto; }
+        .acuse-central { display:none; margin-top:12px; padding:14px; background:#e8dfc9; border:2px solid #52704c; color:#355334; border-radius:4px; font-weight:bold; line-height:1.5; }
+        .contador-intentos { font-size:.85rem; margin-top:8px; color:#7a1c1c; }
+        .enviado-hipotesis { opacity:.75; }
+
+
+.galeria-arrastrar-sospechosos{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:14px 0;padding:12px;border:1px dashed #b58b65;border-radius:12px;background:#fffaf2}
+.tarjeta-arrastrable{cursor:grab;text-align:center;padding:7px;border:1px solid #e0c8aa;border-radius:10px;background:#fff;user-select:none}
+.tarjeta-arrastrable:active{cursor:grabbing}.tarjeta-arrastrable img{width:72px;height:82px;object-fit:contain;display:block;margin:0 auto 5px}.tarjeta-arrastrable span{font-size:.78rem;font-weight:bold;color:#65452e}
+.hueco-culpable{min-height:145px;border:2px dashed #9b7653;border-radius:14px;background:#f8efe2;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px;color:#805a39}
+.hueco-culpable img{width:100px;height:110px;object-fit:contain}.texto-remision{margin:14px 0 8px;padding:12px;background:#f3e8d8;border-left:4px solid #a4774e;border-radius:8px;font-size:.92rem}
+
+</style>
+</head>
+<body>
+
+<div class="expediente">
+    <h1>🍓 ALDEA SYLVANIAN 🍓</h1>
+    <div class="subtitulo">DEPARTAMENTO DE INVESTIGACIÓN</div>
+
+    <!-- PANTALLA 1: ACCESO AL EXPEDIENTE -->
+    <form id="pantalla-login" onsubmit="verificarAcceso(event)">
+        <div class="sello">CONFIDENCIAL</div>
+        <p id="texto-bienvenida"></p>
+        
+        <input type="text" id="num-expediente" placeholder="N.º Expediente" autocomplete="off" required>
+        <input type="password" id="clave-acceso" placeholder="Contraseña secreta" required>
+        <br>
+        <button type="submit">ABRIR ARCHIVO</button>
+        
+        <p id="error-login" style="color: #b83b3b; font-weight: bold; display: none;"></p>
+    </form>
+
+    <!-- PANTALLA 2: PANEL DE INVESTIGACIÓN -->
+    <div id="panel-investigacion">
+        <div class="cabecera-expediente">
+            <p><strong>EXPEDIENTE N.º:</strong> AS-024</p>
+            <p><strong>OPERACIÓN:</strong> Fresa Encubierta</p>
+            <p><strong>ESTADO:</strong> <span class="etiqueta-estado">Investigación en marcha</span></p>
+        </div>
+
+        <nav class="menu-categorias" aria-label="Secciones del expediente">
+            <button type="button" class="tab-btn activa" data-tab="comunicaciones" onclick="cambiarCategoria('comunicaciones')">📡 Comunicaciones</button>
+            <button type="button" class="tab-btn" data-tab="expedientes" onclick="cambiarCategoria('expedientes')">📁 Expedientes</button>
+            <button type="button" class="tab-btn" data-tab="evidencias" onclick="cambiarCategoria('evidencias')">🧪 Evidencias</button>
+            <button type="button" class="tab-btn" data-tab="pistas" onclick="cambiarCategoria('pistas')">🔍 Pistas</button>
+            <button type="button" class="tab-btn" data-tab="resolucion" onclick="cambiarCategoria('resolucion')">📋 Resolución</button>
+        </nav>
+
+        <!-- COMUNICACIONES -->
+        <section id="cat-comunicaciones" class="seccion-categoria activa">
+            <h2 class="seccion-titulo">📡 COMUNICACIONES</h2>
+            <div id="comunicacion-activa"></div>
+            <div id="historial-comunicaciones"></div>
+        </section>
+
+        <!-- EXPEDIENTES -->
+        <section id="cat-expedientes" class="seccion-categoria">
+            <h2 class="seccion-titulo">📁 EXPEDIENTES DE SOSPECHOSOS</h2>
+            <div id="contenedor-rutas"></div>
+        </section>
+
+        <!-- EVIDENCIAS -->
+        <section id="cat-evidencias" class="seccion-categoria">
+            <h2 class="seccion-titulo">🧪 EVIDENCIAS DEL CASO</h2>
+            <p style="font-size: 0.88rem; color: #5c3a21; margin-top: 0;">Las pruebas recopiladas por la Central se desbloquean automáticamente en las franjas programadas:</p>
+            <div id="grid-evidencias" class="grid-evidencias"></div>
+        </section>
+
+        <!-- CENTRAL DE PISTAS -->
+        <section id="cat-pistas" class="seccion-categoria">
+            <h2 class="seccion-titulo">🔍 CENTRAL DE PISTAS</h2>
+            <div class="caja-pistas-estado">
+                <div class="terminal-consulta">
+                    <p style="margin-top:0;"><strong>TERMINAL DE CONSULTAS — OPERATIVO</strong></p>
+                    <p style="margin-bottom:0;">¿Necesitas ayuda para avanzar? Escribe tu consulta y la Central analizará tu mensaje para comprobar si puede ofrecerte alguna orientación. No necesitas utilizar palabras exactas: explica qué te preocupa o qué aspecto de la investigación no consigues resolver.</p>
+                    <form class="consulta-pistas" onsubmit="consultarCentralPistas(event)">
+                        <div id="campo-escaneable-pistas" class="campo-escaneable">
+                            <input type="text" id="consulta-pista" placeholder="Escribe aquí tu consulta..." autocomplete="off" aria-label="Consulta para la Central de Pistas" required>
+                            <div id="texto-sobre-input-pistas" class="texto-sobre-input" aria-hidden="true"></div>
+                        </div>
+                        <button type="submit">ENVIAR CONSULTA</button>
+                    </form>
+                    <div id="estado-analisis-pistas" class="estado-analisis" aria-live="polite">
+                        <div id="texto-analisis-pistas">Analizando términos...</div>
+                    </div>
+                    <p class="aviso-pistas">Las orientaciones autorizadas permanecerán archivadas para que puedas consultarlas de nuevo.</p>
+                </div>
+                <div class="historial-consultas" aria-live="polite">
+                    <h3>🗂️ HISTORIAL DE CONSULTAS</h3>
+                    <div id="lista-historial-consultas" class="lista-historial-consultas">
+                        <p class="historial-vacio">Todavía no has realizado ninguna consulta.</p>
+                    </div>
+                </div>
+                <div id="pistas-desbloqueadas" class="lista-pistas-desbloqueadas"></div>
+            </div>
+        </section>
+
+        <!-- RESOLUCIÓN -->
+        <section id="cat-resolucion" class="seccion-categoria">
+            <h2 class="seccion-titulo">📋 RESOLUCIÓN DEL EXPEDIENTE</h2>
+            <div class="caja-resolucion">
+                <p style="margin-top:0;">Cuando consideres que has terminado de investigar y que has conseguido relacionar toda la información, podrás abrir el informe final y responder a las cuestiones de la Central.</p>
+                <p style="margin-bottom:0;">No tengas prisa: revisa las declaraciones, las evidencias y las confesiones antes de presentar tus conclusiones.</p>
+            </div>
+
+            <div class="bloque-resolucion">
+                <h3>PARTE I. LOS SECRETOS DE LA ALDEA</h3>
+                <p>No todos los misterios de la aldea están relacionados con la desaparición de las mercancías. Algunas personas esconden circunstancias, sentimientos o motivos que quizá hayas pasado por alto. Demuestra que has prestado atención a las confesiones y a los pequeños detalles.</p>
+                <div class="bloqueo-cuestionario" id="bloqueo-parte-uno">
+                    <strong>🔒 ACCESO DENEGADO — AUTORIZACIÓN PENDIENTE</strong><br>
+                    La Central mantiene este cuestionario bajo cierre de seguridad. Debes desbloquear las seis pistas antes de poder acceder.
+                </div>
+                <ol class="preguntas-resolucion" id="preguntas-parte-uno">
+<li class="pregunta-interactiva" data-pregunta-resolucion="1">
+                    <div class="texto-pregunta">¿Qué problema ocultaba Sharon relacionado con la boda de su hija?</div>
+                    <textarea aria-label="Tu respuesta a la pregunta 1" placeholder="Escribe aquí tu conclusión..."></textarea>
+                    <button type="button" class="boton-preparada" onclick="comprobarRespuestaResolucion(1)">COMPROBAR RESPUESTA</button>
+                    <article class="respuesta-oficial" id="respuesta-oficial-1" style="display:none;" data-respuesta="Sharon estaba preocupada porque no disponía del dinero suficiente para ofrecer a su hija la boda que deseaba. Aunque intentaba mantener las apariencias, la situación económica era un problema que le pesaba. Finalmente, las princesas terminaron haciéndose cargo de los gastos de la celebración.">
+                        <h4>📋 RESOLUCIÓN OFICIAL</h4>
+                        <p><strong>Central de Policía Sylvanian</strong></p>
+                        <p class="texto-respuesta">Sharon estaba preocupada porque no disponía del dinero suficiente para ofrecer a su hija la boda que deseaba. Aunque intentaba mantener las apariencias, la situación económica era un problema que le pesaba. Finalmente, las princesas terminaron haciéndose cargo de los gastos de la celebración.</p>
+                    </article>
+                </li>
+<li class="pregunta-interactiva" data-pregunta-resolucion="2">
+                    <div class="texto-pregunta">¿Qué situación personal intenta mantener en secreto Catherine Periwinkle?</div>
+                    <textarea aria-label="Tu respuesta a la pregunta 2" placeholder="Escribe aquí tu conclusión..."></textarea>
+                    <button type="button" class="boton-preparada" onclick="comprobarRespuestaResolucion(2)">COMPROBAR RESPUESTA</button>
+                    <article class="respuesta-oficial" id="respuesta-oficial-2" style="display:none;" data-respuesta="Catherine está enamorada de Jasmine Fennec, que finalmente se casa con Alex Periwinkle. Además, atraviesa una situación emocional complicada que intenta ocultar a los demás. Sus confesiones permiten descubrir una faceta de su vida que no muestra públicamente.">
+                        <h4>📋 RESOLUCIÓN OFICIAL</h4>
+                        <p><strong>Central de Policía Sylvanian</strong></p>
+                        <p class="texto-respuesta">Catherine está enamorada de Jasmine Fennec, que finalmente se casa con Alex Periwinkle. Además, atraviesa una situación emocional complicada que intenta ocultar a los demás. Sus confesiones permiten descubrir una faceta de su vida que no muestra públicamente.</p>
+                    </article>
+                </li>
+<li class="pregunta-interactiva" data-pregunta-resolucion="3">
+                    <div class="texto-pregunta">¿Quién es el verdadero destinatario del pedido especial de la floristería?</div>
+                    <textarea aria-label="Tu respuesta a la pregunta 3" placeholder="Escribe aquí tu conclusión..."></textarea>
+                    <button type="button" class="boton-preparada" onclick="comprobarRespuestaResolucion(3)">COMPROBAR RESPUESTA</button>
+                    <article class="respuesta-oficial" id="respuesta-oficial-3" style="display:none;" data-respuesta="El encargo lo realiza Vincent Husky, pero el verdadero destinatario del pedido es la alcaldesa. Vincent actúa como intermediario, por lo que no debes confundir a la persona que encarga las flores con quien finalmente debe recibirlas. <strong>Vincent realiza el encargo; la alcaldesa recibe el pedido.</strong>">
+                        <h4>📋 RESOLUCIÓN OFICIAL</h4>
+                        <p><strong>Central de Policía Sylvanian</strong></p>
+                        <p class="texto-respuesta">El encargo lo realiza Vincent Husky, pero el verdadero destinatario del pedido es la alcaldesa. Vincent actúa como intermediario, por lo que no debes confundir a la persona que encarga las flores con quien finalmente debe recibirlas. <strong>Vincent realiza el encargo; la alcaldesa recibe el pedido.</strong></p>
+                    </article>
+                </li>
+<li class="pregunta-interactiva" data-pregunta-resolucion="4">
+                    <div class="texto-pregunta">¿Qué relación tiene la situación personal de John Splashy con las confesiones que aparecen en la revista?</div>
+                    <textarea aria-label="Tu respuesta a la pregunta 4" placeholder="Escribe aquí tu conclusión..."></textarea>
+                    <button type="button" class="boton-preparada" onclick="comprobarRespuestaResolucion(4)">COMPROBAR RESPUESTA</button>
+                    <article class="respuesta-oficial" id="respuesta-oficial-4" style="display:none;" data-respuesta="John se siente solo y desplazado. Tiene la sensación de que siempre es la segunda opción y de que los demás no cuentan con él. Su situación familiar, especialmente el hecho de no poder asistir a la fiesta de su hermana, ayuda a comprender ese sentimiento. Sus confesiones personales reflejan una necesidad de sentirse aceptado y formar parte de los planes de los demás.">
+                        <h4>📋 RESOLUCIÓN OFICIAL</h4>
+                        <p><strong>Central de Policía Sylvanian</strong></p>
+                        <p class="texto-respuesta">John se siente solo y desplazado. Tiene la sensación de que siempre es la segunda opción y de que los demás no cuentan con él. Su situación familiar, especialmente el hecho de no poder asistir a la fiesta de su hermana, ayuda a comprender ese sentimiento. Sus confesiones personales reflejan una necesidad de sentirse aceptado y formar parte de los planes de los demás.</p>
+                    </article>
+                </li>
+                </ol>
+            </div>
+
+            <div class="bloque-resolucion">
+                <h3>PARTE II. LA DESAPARICIÓN DE LAS MERCANCÍAS</h3>
+                <p>Has investigado a los sospechosos, examinado las evidencias y descubierto algunos de los secretos de la aldea. Ahora es el momento de presentar tus conclusiones.</p>
+                <div class="bloqueo-cuestionario" id="bloqueo-parte-dos">
+                    <strong>🔒 ACCESO DENEGADO — AUTORIZACIÓN PENDIENTE</strong><br>
+                    La Central mantiene este cuestionario bajo cierre de seguridad. Debes desbloquear las seis pistas antes de poder acceder.
+                </div>
+                <ol class="preguntas-resolucion" id="preguntas-parte-dos">
+<li class="pregunta-interactiva" data-pregunta-resolucion="5">
+                    <div class="texto-pregunta">¿Quién está detrás de la desaparición de las mercancías?</div>
+                    <div class="panel-hipotesis" id="hipotesis-5">
+                        <label>Arrastra la fotografía del sospechoso que consideras culpable hasta el espacio reservado:</label>
+                        <div class="galeria-arrastrar-sospechosos" id="galeria-sospechosos-5"><p class="nota-galeria">Las fotografías de los sospechosos aparecerán aquí. Puedes arrastrarlas y cambiar tu elección tantas veces como quieras.</p></div>
+                        <div class="hueco-culpable" id="hueco-culpable-5" ondragover="permitirSoltarCulpable(event)" ondrop="soltarCulpable(event)" tabindex="0"><span>⬇ ARRASTRA AQUÍ AL SOSPECHOSO</span><div id="seleccion-culpable-5"></div></div>
+                    </div>
+                    <p class="texto-remision">Cuando hayas terminado, pulsa el botón para remitir tus conclusiones. Las agentes estudiarán la información y pronto te comunicarán su resolución.</p><button type="button" class="boton-preparada" onclick="enviarHipotesisResolucion(5)">REMITIR INFORMACIÓN A LAS AGENTES</button>
+                    <div class="acuse-central" id="acuse-5">📨 Información remitida a las agentes de la Central de Policía Sylvanian. Pronto recibirás una respuesta. La solución no se mostrará en este expediente.</div>
+                </li>
+<li class="pregunta-interactiva" data-pregunta-resolucion="6">
+                    <div class="texto-pregunta">¿Qué motivo podría haber llevado al responsable a participar en la desaparición de las mercancías?</div>
+                    <div class="panel-hipotesis" id="hipotesis-6"><label for="motivo-6">Expón tu teoría sobre el motivo:</label><textarea id="motivo-6" placeholder="¿Qué podría haberle impulsado? ¿Qué buscaba conseguir?"></textarea></div>
+                    <p class="texto-remision">Cuando hayas terminado, pulsa el botón para remitir tus conclusiones. Las agentes estudiarán la información y pronto te comunicarán su resolución.</p><button type="button" class="boton-preparada" onclick="enviarHipotesisResolucion(6)">REMITIR INFORMACIÓN A LAS AGENTES</button>
+                    <div class="acuse-central" id="acuse-6">📨 Información remitida a las agentes de la Central de Policía Sylvanian. Pronto recibirás una respuesta. La solución no se mostrará en este expediente.</div>
+                </li>
+<li class="pregunta-interactiva" data-pregunta-resolucion="7">
+                    <div class="texto-pregunta">¿Qué indicios permiten relacionar al responsable con la desaparición de las mercancías?</div>
+                    <div class="panel-hipotesis" id="hipotesis-7"><label for="indicios-7">Enumera los indicios y dónde los has encontrado:</label><textarea id="indicios-7" placeholder="Declaraciones, evidencias, horarios, detalles sospechosos… ¿En qué parte del expediente aparecen?"></textarea></div>
+                    <p class="texto-remision">Cuando hayas terminado, pulsa el botón para remitir tus conclusiones. Las agentes estudiarán la información y pronto te comunicarán su resolución.</p><button type="button" class="boton-preparada" onclick="enviarHipotesisResolucion(7)">REMITIR INFORMACIÓN A LAS AGENTES</button>
+                    <div class="acuse-central" id="acuse-7">📨 Información remitida a las agentes de la Central de Policía Sylvanian. Pronto recibirás una respuesta. La solución no se mostrará en este expediente.</div>
+                </li>
+                </ol>
+            </div>
+            <div style="text-align:center; margin-top:16px;">
+                <button type="button" id="boton-abrir-resolucion" class="boton-preparada" onclick="abrirCuestionarioResolucion()" disabled>🔒 ACCESO BLOQUEADO</button>
+                <p id="estado-acceso-resolucion" class="aviso-pistas" style="text-align:center; margin-top:8px;">Para solicitar el acceso, primero debes desbloquear las 6 pistas de la Central.</p>
+            </div>
+            <p id="aviso-resolucion-abierta" class="aviso-pistas" style="display:none; text-align:center;">Informe final abierto. Puedes consultar las preguntas cuando quieras.</p>
+        </section>
+    </div>
+</div>
+
+<!-- MODAL AMPLIADO -->
+<div id="modal-detalle" class="modal-fondo" onclick="cerrarModal(event)">
+    <div class="modal-tarjeta" onclick="event.stopPropagation()">
+        <div id="contenido-modal"></div>
+        <div style="text-align: center; margin-top: 16px;">
+            <button type="button" onclick="cerrarModal()">CERRAR FICHA</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const EXPEDIENTE_CORRECTO = "as-024";
+    const CONTRASENA_CORRECTA = "asccyfml";
+
+    const NUEVA_COMUNICACION = {
+        id: "MSG-003",
+        para: "Agente Losada",
+        asunto: "⚠️ SISTEMA OPERATIVO — Actualización urgente de la Central",
+        cuerpo: `Hola, agente Losada:
+
+La Central confirma que todos los sistemas del Departamento de Investigación están plenamente operativos y que ya tienes acceso a todos los apartados del portal.
+
+Hemos seguido tus pesquisas y vemos que ya has comenzado a investigar y a atar cabos. Vas por buen camino: sigue revisando las declaraciones, contrastando las evidencias y prestando atención a cada detalle.
+
+Mantén el buen trabajo. ¡Mucha suerte, agente!
+
+P. D.: Ya puedes utilizar la Central de Pistas para formular consultas y recibir orientación cuando la necesites. También encontrarás un nuevo apartado de Resolución del expediente, cuyas preguntas podrás abrir cuando consideres que estás preparada para presentar tus conclusiones.
+
+Fin de la comunicación.
+
+Central de Policía Sylvanian`
+    };
+
+    const MENSAJES_PREVIOS = [
+        {
+            id: "MSG-002",
+            fecha: "Actualización del caso",
+            remitente: "Central de Policía Sylvanian",
+            texto: `Estimada agente Losada:
+
+Nos ponemos en contacto contigo para informarte de que se han producido nuevos avances en la investigación y, en consecuencia, se ha actualizado tu acceso al portal policial.
+
+A partir de este momento, tienes habilitados los nuevos apartados de Expedientes, Evidencias y Pistas, además del registro completo de los sospechosos identificados hasta la fecha en la aldea.
+
+En los expedientes encontrarás información relevante sobre los implicados, sus declaraciones y otros datos relacionados con el caso. Te recomendamos examinar cada documento con atención y contrastar la información con las pistas y comunicaciones que has ido recibiendo a lo largo del calendario de Adviento. Es fundamental que relaciones los distintos indicios y compruebes si existen contradicciones entre las versiones de los sospechosos. Puede que algunos detalles que antes parecían insignificantes terminen siendo fundamentales.
+
+Todavía quedan muchas incógnitas por resolver. No descartes ninguna hipótesis y, sobre todo, no saques conclusiones precipitadas.
+
+Confiamos en tu criterio y capacidad de observación, agente. La aldea necesita respuestas.
+
+¡Buena suerte!
+
+Fin de la comunicación.
+
+P. D. – Material complementario:
+Te hemos hecho llegar por vía física un paquete con documentación adicional para apoyar tu investigación. Incluye las 9 fichas resumidas de los sospechosos y una agenda de diciembre, que te serán útiles para organizar tus pesquisas y consultar la información necesaria durante el caso.
+
+Central de Policía Sylvanian`
+        },
+        {
+            id: "MSG-001",
+            fecha: "Fase inicial",
+            remitente: "Central de Inteligencia",
+            texto: `Si estás leyendo este mensaje, significa que has utilizado las credenciales correctamente y has conseguido averiguar la contraseña de acceso.
+
+Enhorabuena, agente. Has superado el primer filtro de seguridad.
+
+A partir de ahora, recuerda que la contraseña es personal e intransferible. No debes compartirla con nadie y es fundamental que la conserves en un lugar seguro. No la olvides: sin ella no podrás volver a acceder al portal.
+
+Por el momento, el archivo permanece en fase de espera y todavía no hay acciones ni nuevas funciones disponibles en la página. Sin embargo, la investigación sigue avanzando: ya hemos localizado a varios sospechosos y estamos recopilando información para completar los expedientes correspondientes.
+
+El caso continúa abierto y todavía quedan muchos datos por esclarecer. Mantente alerta y conserva este mensaje. Recibirás una notificación de la central en cuanto se habiliten nuevas secciones y puedas continuar con tus labores de investigación.
+
+Por ahora, tu acceso ha sido validado. La siguiente fase está pendiente de autorización.
+
+Fin de la comunicación.`
+        }
+    ];
+
+    const GRUPOS_SOSPECHOSOS = [
+        {
+            id: "norte",
+            titulo: "Ruta Norte",
+            clave: "lcb",
+            sospechosos: [
+                {
+                    id: "NORTE-01",
+                    nombre: "Ambrose Walnut y Nicola Splashy",
+                    ubicacion: "Lago",
+                    foto: "lago.jpeg",
+                    desbloqueo: "2026-12-22T17:00:00+01:00",
+                    declaracion: `«Estamos aquí en el lago pasando la tarde y aprovechando para organizar una fiesta que queremos hacer próximamente en este mismo sitio. La idea es montar algo chulo, con un montón de comida, bebidas, aperitivos y, por supuesto, algo dulce. Estamos pensando qué tipo de comida estaría bien, qué opciones podemos tener y cómo organizarlo todo para que haya un poco de variedad y nadie se quede con hambre. ¡Que para eso se organiza una fiesta!
+
+También estamos mirando cómo distribuir el espacio y dónde podría quedar mejor la zona de comida para que todo el mundo esté a gusto. Todavía quedan algunas cosas por decidir, pero tiene muy buena pinta.
+
+La verdad es que estamos bastante entretenidos con nuestros planes y no sabemos nada de los robos. No hemos visto nada raro por aquí ni tenemos ni idea de quién puede estar detrás de todo esto.
+Eso sí, esperamos que nuestros hermanos no se enteren demasiado de la fiesta, porque como quieran venir también, ¡qué pereza! La idea es estar tranquilos y pasarlo bien sin tener que aguantarles toda la tarde».`
+                },
+                {
+                    id: "NORTE-02",
+                    nombre: "Liberty Harvey",
+                    ubicacion: "Castillo",
+                    foto: "castillo.jpeg",
+                    desbloqueo: "2026-12-22T18:30:00+01:00",
+                    declaracion: `«Hola, agentes. Soy Liberty, y me encargo de la organización de los eventos del castillo, así que estos días prácticamente vivo entre listas, horarios y pasillos. Ahora mismo estaba regando las flores para dejarlo todo listo de cara a la celebración del cumpleaños de George, el infante —que no quede ni un pétalo mustio ni un rincón sin repasar, que luego se nota todo—. Sinceramente, a mí me encantan las flores y cómo huelen; es lo único que me mantiene cuerda cuando se junta tanta gente y tanto ajetreo.
+
+Desde el patio y las zonas de carga se ven camiones de reparto entrando y saliendo continuamente, uno detrás de otro, descargando cajas, tarimas y mil cosas más. Con ese movimiento constante es imposible saber quién pertenece a qué tanda; a mí me da la sensación de que los robos pueden estar sucediendo a cada hora, a cada minuto, de forma súper difícil de controlar. Yo no he visto a nadie llevándose nada en concreto ni tengo ningún motivo para meterme en líos, bastante tengo con que salga bien el cumpleaños.»`
+                },
+                {
+                    id: "NORTE-03",
+                    nombre: "John Splashy",
+                    ubicacion: "Bosque",
+                    foto: "bosque.jpeg",
+                    desbloqueo: "2026-12-22T18:50:00+01:00",
+                    declaracion: `«Hola, agentes. Soy John Splashy. Estaba aquí, en el bosque, repasando mis líneas para la función de Navidad. Llevo varios días viniendo a este lugar porque es el único sitio donde consigo concentrarme de verdad. Ya saben cómo es la aldea en estas fechas: todo el mundo va de un lado para otro, hay ruido, reuniones y demasiado movimiento. Nunca se me han dado bien esas cosas. Siempre he preferido estar por mi cuenta, lejos del jaleo y de las miradas de los demás. En casa tampoco encuentro demasiada tranquilidad, así que aquí, entre los árboles, puedo ensayar sin que nadie me interrumpa. Y créanme, necesito toda la concentración posible si quiero aprenderme el papel.
+
+Como pueden comprobar, este lugar es bastante tranquilo. Desde que llegué esta mañana apenas he oído algo más que el viento y algún pájaro. Está bastante apartado de las calles principales y no suelo cruzarme con nadie por este sendero. Por eso, sinceramente, no tengo ni idea de lo que ha podido ocurrir con los robos. No he visto nada fuera de lo normal ni a nadie que me haya llamado especialmente la atención. Si alguien hubiera pasado cerca de donde estoy, seguramente me habría dado cuenta, porque no es precisamente un lugar por el que transite mucha gente.
+
+Y, desde luego, no tengo ningún motivo para verme involucrado en algo así. Con aprenderme mi papel ya es suficiente. Solo de pensar en tener que salir delante de toda la aldea se me ponen los nervios de punta. Lo último que necesito ahora es meterme en problemas o distraerme con asuntos ajenos al ensayo.
+
+En cuanto termine de repasar estos últimos párrafos, recogeré mis cosas y volveré a casa. La función está cada vez más cerca y todavía me queda mucho por practicar. Espero que puedan entenderlo: no estoy aquí por nada extraño, simplemente necesito un poco de silencio para hacer bien mi trabajo.»`
+                }
+            ]
+        },
+        {
+            id: "centro",
+            titulo: "Ruta Centro",
+            clave: "cap",
+            sospechosos: [
+                {
+                    id: "CENTRO-01",
+                    nombre: "Ryan Persian",
+                    ubicacion: "Colegio",
+                    foto: "colegio.jpeg",
+                    desbloqueo: "2026-12-23T10:00:00+01:00",
+                    declaracion: `«¡Hola! Soy Ryan Persian. Estaba aquí, en el aula de atrás del colegio, preparando las cosas para la función de Navidad. Bueno, preparando... ¡intentando que todo esté listo, más bien! Me encargo de los trajes, del atrezo y de cómo tienen que quedar los decorados. ¡De casi todo! Y todavía me faltan un montón de cosas.
+
+Es que no me da la vida, de verdad. Llevo toda la mañana de un lado para otro. Que si hay que cortar una tela, que si a alguien le queda pequeño el traje, que si falta un botón... ¡Ah, y el abrigo! Todavía tengo que terminar el abrigo. Siempre aparece algo nuevo que hacer. Y con los materiales estamos teniendo un montón de problemas. Necesitamos cosas de la aldea para preparar los decorados, pero últimamente faltan muchísimas y no nos llega casi nada. ¡Así no hay quien termine nada a tiempo! Tengo una lista de cosas pendientes que parece que no se acaba nunca.
+
+Sobre los robos de los cargamentos... Pues sí, claro que me he enterado. Si faltan materiales, nosotros también lo notamos. Pero no sé quién puede estar detrás ni qué ha pasado exactamente. Yo casi no salgo del colegio, porque entre los trajes y los decorados no tengo tiempo ni para ir a jugar. Tampoco he visto a nadie sospechoso por aquí. Aunque, bueno, ¡tampoco es que esté mirando mucho por la ventana! Siempre estoy con alguna cosa entre manos.
+
+Perdonad, ¿eh? Es que estoy un poquito nervioso. En nada tengo que probarle el abrigo a un compañero y todavía no le he puesto los botones. ¡Como siga así, voy a tener que salir yo mismo a escena a sujetarle el traje con alfileres! Bueno... será mejor que siga, que todavía me queda muchísimo por hacer.»`
+                },
+                {
+                    id: "CENTRO-02",
+                    nombre: "Vincent Husky",
+                    ubicacion: "Ayuntamiento",
+                    foto: "ayuntamiento.jpeg",
+                    desbloqueo: "2026-12-23T10:05:00+01:00",
+                    declaracion: `«Buenas tardes, agentes. Soy Vincent Husky. Me encontraba aquí, en el ayuntamiento, terminando algunos asuntos pendientes relacionados con el cambio de alcaldía. Como seguramente sabrán, hace poco dejé mi cargo tras la elección de la nueva alcaldesa. Han sido muchos años al frente de esta aldea y, aunque uno siempre sabe que tarde o temprano llegará el momento de dar un paso a un lado, no voy a negar que resulta extraño acostumbrarse a ello.
+
+Precisamente estaba organizando unos documentos y dejando cerrados algunos trámites que todavía tenía pendientes. Son cosas que no pueden quedarse a medias, comprenderán. Después de tantos años ocupándome de la administración de la aldea, creo que lo mínimo es asegurarme de que todo quede en orden antes de marcharme definitivamente de mi despacho. Aunque, por lo visto, todavía me cuesta un poco acostumbrarme a no tener que ocuparme de todo.
+
+En cuanto a los robos de los cargamentos, estoy al corriente de lo sucedido, por supuesto. Es una situación preocupante, especialmente en estas fechas, cuando la aldea depende tanto de que los suministros lleguen a tiempo. No quisiera sacar conclusiones precipitadas ni señalar a nadie sin pruebas. Sería una irresponsabilidad por mi parte, y creo que ya hay suficientes personas dispuestas a hablar sin saber exactamente qué ha ocurrido.
+
+No obstante, debo decir que me sorprende que se haya llegado a esta situación. Durante mi mandato siempre procuré mantener cierto orden en la gestión de los suministros, aunque, naturalmente, no todo depende de quien ocupa el sillón del alcalde. Supongo que ahora será la nueva alcaldesa quien tendrá que valorar cómo afrontar el problema.
+
+En cualquier caso, no creo que pueda aportarles demasiado. He pasado la mañana aquí, con los documentos y los últimos asuntos de mi antiguo despacho. Si necesitan consultar algún registro o información de la administración anterior, estaré encantado de colaborar en lo que pueda. Al fin y al cabo, aunque ya no lleve la banda de alcalde, sigo teniendo un gran aprecio por esta aldea.
+
+Y, si me disculpan, todavía tengo algunos papeles que ordenar. Parece que incluso después de dejar el cargo, uno nunca termina del todo con sus responsabilidades.»`
+                },
+                {
+                    id: "CENTRO-03",
+                    nombre: "Catherine Periwinkle",
+                    ubicacion: "Plaza",
+                    foto: "plaza.jpeg",
+                    desbloqueo: "2026-12-23T10:15:00+01:00",
+                    declaracion: `«¡Oh, hola! ¿Son ustedes las agentes? Soy Catherine Periwinkle. Me han encontrado justo cuando iba de camino al ayuntamiento. Llevo este ramo de flores y tengo que entregarlo allí, aunque, si les soy sincera, no debería estar contando demasiado sobre el asunto. Es algo que me han pedido que mantenga en secreto... Pero supongo que, si se trata de ayudarles con la investigación, puedo contarles alguna cosita.
+
+Creo que las flores son para un obsequio relacionado con la boda, aunque no sé exactamente qué pretenden hacer con ellas. Tampoco puedo decirles quién las ha encargado, lo siento. Ya saben cómo son estas cosas: hay sorpresas que es mejor no estropear antes de tiempo. Y, por favor, no me hagan demasiadas preguntas sobre eso, que luego todo acaba llegando a oídos de quien no debe.
+
+Como seguramente sabrán, mi hermano está a punto de casarse. Bueno... no sé si debería decir que estoy emocionada. Es una boda importante para la familia, desde luego, pero no puedo evitar pensar que se están precipitando un poco. Hay muchas cosas que no terminan de encajar y, por más que intento verlo todo con buenos ojos, siempre acabo encontrando algún problema. En fin, supongo que cada uno toma sus propias decisiones. Aunque eso no significa que los demás tengamos que estar de acuerdo con ellas.
+
+Yo trabajo en la floristería con Miranda, mi mejor amiga. Pasamos allí prácticamente todo el día, sobre todo ahora que se acerca la boda. Tenemos muchísimo trabajo entre los encargos, los arreglos y todos los preparativos. Menos mal que nos organizamos bastante bien juntas, porque, si tuviera que ocuparme de todo yo sola, no sé cómo lo haría.
+
+Sobre los robos de los cargamentos y las desapariciones, la verdad es que no sé nada. En la floristería sí hemos notado que conseguir algunas cosas está siendo más complicado, pero no sabría decirles si tiene relación con lo que está pasando. Espero que todo se solucione pronto, especialmente ahora que hay tantos preparativos en marcha. Sería una pena que todos estos problemas acabaran afectando a la boda, ¿no?
+
+Bueno, creo que será mejor que siga mi camino antes de que las flores lleguen tarde. Ya saben cómo son los encargos: una intenta tenerlo todo preparado y siempre acaba corriendo a última hora. ¡Hasta luego!»`
+                }
+            ]
+        },
+        {
+            id: "sur",
+            titulo: "Ruta Sur",
+            clave: "fpc",
+            sospechosos: [
+                {
+                    id: "SUR-01",
+                    nombre: "Miranda Maple",
+                    ubicacion: "Floristería",
+                    foto: "floristeria.jpeg",
+                    desbloqueo: "2026-12-23T10:25:00+01:00",
+                    declaracion: `«¡Ay, hola! ¡Qué sorpresa! Soy Miranda Maple. Me pillan aquí, oliendo unas florecitas para elegir las mejores para los próximos encargos. ¡Es importantísimo que cada ramo tenga su propio encanto! Sobre todo ahora, que con la boda y todos los eventos de Navidad tenemos la floristería hasta arriba de trabajo. ¡No paramos ni un segundo!
+
+La verdad es que estos últimos días está siendo una locura. No sé si se han fijado, pero pasan camiones por la calle a todas horas. ¡Muchísimos más que de costumbre! Algunos incluso paran en los callejones que hay entre las tiendas para descargar cosas o hacer alguna entrega. Yo los veo mientras trabajo, aunque tampoco puedo estar pendiente de todos, claro. Bastante tengo con preparar los pedidos y que no se me marchiten las flores.
+
+Y este fin de semana va a ser todavía peor. Entre la boda, las celebraciones y todos los eventos que hay organizados, va a haber gente por todas partes. ¡Va a ser imposible seguirle la pista a tanto camión! No sabría decirles quién llega, quién se marcha o si alguien se acerca a ellos cuando están parados. Aunque, ahora que lo pienso, resulta un poco extraño que justo cuando tenemos tantísimo movimiento también estén desapareciendo tantos cargamentos. Casi parece que alguien hubiera elegido el momento a propósito... Pero bueno, ¡seguro que ustedes consiguen averiguar qué está pasando!
+
+Por cierto, estoy súper emocionada con el taller de decoración floral que voy a preparar. ¡Va a quedar precioso! Quiero organizar una merienda para que todo el mundo pueda venir, decorar sus propios ramilletes y pasar una tarde agradable. Ya tengo pensados un montón de detallitos, florecitas y adornos, pero conseguir todo lo que necesito está siendo bastante complicado. Hay productos que no llegan y otros que directamente no consigo encontrar. ¡He tenido que cambiar mis planes un montón de veces!
+
+Espero que los problemas con los cargamentos se solucionen pronto, porque de verdad que me hace muchísima ilusión preparar este taller. En fin, no quiero entretenerlas más. Tengo todavía unos cuantos pedidos que preparar y estas florecitas no se van a colocar solas. ¡Espero que todo se resuelva pronto y que podamos disfrutar de una Navidad llena de flores, alegría y cosas bonitas! 🌸»`
+                },
+                {
+                    id: "SUR-02",
+                    nombre: "Linnea Husky y Sophie Snow",
+                    ubicacion: "Peluquería",
+                    foto: "peluqueria.jpeg",
+                    desbloqueo: "2026-12-23T10:35:00+01:00",
+                    declaracion: `«¡Oh, buenas tardes, agentes! Nos han pillado haciendo unas últimas compras. Bueno, en realidad, todavía nos quedan bastantes cosas por resolver antes del fin de semana.
+
+Sophie: ¡Ni te imaginas! Tenemos varios eventos a los que asistir y todavía no tenemos todos los conjuntos preparados. Hay que revisar los vestidos, elegir las joyas, pensar en los peinados… ¡Y coordinarlo todo con los diseñadores! Quiero decir, una no puede aparecer en cualquier sitio sin tener en cuenta esos detalles.
+
+Linnea: Estamos intentando dejarlo todo organizado con tiempo. Tenemos pruebas de vestuario, algunas citas pendientes y varios pequeños ajustes que hacer. Además, hay que asegurarse de que cada conjunto encaje con el evento correspondiente. No es tan sencillo como parece.
+
+Sophie: Normalmente Liberty Harvey se encarga de prácticamente todo esto. Nos acompaña, organiza las citas, tiene las listas preparadas y sabe perfectamente qué necesita cada una. ¡Estamos tan acostumbradas a que lo tenga todo previsto que ahora no sabemos ni por dónde empezar!
+
+Linnea: Liberty suele ocuparse también de buena parte de la organización de los eventos del castillo. Pero últimamente está muy ocupada y no ha podido ayudarnos como otras veces. Así que nos ha tocado encargarnos personalmente de todos esos detalles.
+
+Sophie: Y, sinceramente, no estamos hechas para estas cosas. ¡Yo ya he perdido la cuenta de las veces que he tenido que volver a una tienda porque se me había olvidado algo!
+
+Linnea: Estamos acostumbradas a delegar ese tipo de tareas. No es que no sepamos hacerlo, por supuesto, pero lleva bastante más tiempo del que imaginábamos. En fin, queremos que todo esté perfecto para el fin de semana.
+
+Sophie: Ah, sí, también habíamos oído algo sobre los robos de cargamentos. La verdad es que nosotras nunca tenemos que preocuparnos por si nos falta algo, pero entendemos que la gente esté bastante agobiada con todo esto. Tiene que ser muy incómodo no poder conseguir lo que necesitas, especialmente en estas fechas.
+
+Linnea: Desde luego. Esperemos que se solucione pronto. Aunque no podemos decirles que hayamos visto nada fuera de lo normal. Hemos estado entrando y saliendo de tiendas, ocupadas con nuestras propias compras.
+
+Sophie: Bueno, deberíamos seguir. Todavía tengo que pasar por el modista y recoger unas joyas. ¡Y no pienso llegar al próximo evento con el pelo sin arreglar!
+
+Linnea: Sophie, por favor. Tenemos una agenda que cumplir. Ha sido un placer, agentes. ¡Que tengan una buena tarde!»`
+                },
+                {
+                    id: "SUR-03",
+                    nombre: "Sharon Fennec",
+                    ubicacion: "Cafetería",
+                    foto: "cafeteria.jpeg",
+                    desbloqueo: "2026-12-23T10:45:00+01:00",
+                    declaracion: `«¡Oh, buenas tardes! Soy Sharon Fennec. Me han encontrado aquí, en la cafetería, intentando organizar algunas cosillas para la boda. ¡Parece mentira la cantidad de detalles que hay que tener en cuenta! Pero bueno, quiero que ese día sea muy especial para mi hija. Se merece que todo salga precioso.
+
+Tengo que reconocer que, cuando me enteré de que estaba con Oliver, no me hizo demasiada ilusión. Al principio me costó bastante aceptar la relación. Tenía mis dudas y, como cualquier madre, una quiere lo mejor para su hija. Pero con el tiempo he comprendido que no soy yo quien tiene que decidir con quién quiere compartir su vida. Lo importante es que ella sea feliz. Y si ha elegido este camino, yo voy a estar a su lado.
+
+Por eso estoy intentando que la boda salga tal y como ella la imagina. Quiero que tenga el vestido que le gusta, las flores que ha elegido, una tarta preciosa y, por supuesto, una celebración que recuerde siempre. No se trata de gastar por gastar, claro que no, pero hay cosas en las que sencillamente no quiero que tenga que conformarse con menos. ¡Ya habrá tiempo de pensar en otras cosas después!
+
+Aunque, si les soy sincera, últimamente organizarlo todo está siendo bastante complicado. He tenido problemas para conseguir algunos dulces e ingredientes para la tarta. Desde la fábrica de dulces me han dicho que no pueden garantizarme los productos que necesito, y el catering también está teniendo dificultades para conseguir ciertos ingredientes. ¡Justo ahora, cuando más falta hacen! Con los problemas de los cargamentos, parece que cada encargo se convierte en una pequeña aventura.
+
+Y claro, una intenta buscar alternativas, cambiar los pedidos, hablar con unos y con otros... pero llega un momento en que ya no sabes qué más hacer. No quiero que mi hija tenga que preocuparse por estas cosas, bastante tiene con los nervios de la boda. Prefiero ocuparme yo y que ella pueda disfrutar de estos días.
+
+En fin, espero que todo se solucione a tiempo. Todavía quedan algunas cosas por cerrar y no pienso dejar que unos cuantos contratiempos estropeen una ocasión tan importante para ella. Bueno, disculpen, debería volver a mis notas antes de que se me olvide algo más. ¡Hay mucho que preparar y muy poco tiempo!»`
+                }
+            ]
+        }
+    ];
+
+    const EVIDENCIAS = [
+        { id: "E1", archivo: "E1.jpeg", desbloqueo: "2026-12-22T16:00:00+01:00" },
+        { id: "E2", archivo: "E2.jpeg", desbloqueo: "2026-12-23T10:05:00+01:00" },
+        { id: "E3", archivo: "E3.jpeg", desbloqueo: "2026-12-23T10:10:00+01:00" },
+        { id: "E4", archivo: "E4.jpeg", desbloqueo: "2026-12-23T10:15:00+01:00" },
+        { id: "E5", archivo: "E5.jpeg", desbloqueo: "2026-12-23T10:20:00+01:00" },
+        { id: "E6", archivo: "E6.jpeg", desbloqueo: "2026-12-23T10:25:00+01:00" },
+        { id: "E7", archivo: "E7.jpeg", desbloqueo: "2026-12-23T10:30:00+01:00" },
+        { id: "E8", archivo: "E8.jpeg", desbloqueo: "2026-12-23T10:35:00+01:00" },
+        { id: "E9", archivo: "E9.jpeg", desbloqueo: "2026-12-23T10:45:00+01:00" }
+    ];
+
+    let comunicacionAbierta = false;
+    let rutasDesbloqueadas = JSON.parse(localStorage.getItem("sylvanian_rutas") || "{}");
+    let fichasVolteadas = JSON.parse(localStorage.getItem("sylvanian_fichas") || "{}");
+    let pistasDesbloqueadas = JSON.parse(localStorage.getItem("sylvanian_pistas") || "[]");
+    let historialConsultas = JSON.parse(localStorage.getItem("sylvanian_historial_consultas") || "[]");
+    let consultasSinDesbloqueo = Number(localStorage.getItem("sylvanian_consultas_sin_desbloqueo") || "0");
+    let cuestionarioResolucionAbierto = localStorage.getItem("sylvanian_resolucion_abierta") === "true" && pistasDesbloqueadas.length >= 6;
+    let analisisPistaEnCurso = false;
+
+    const PISTAS_CENTRAL = [
+        {
+            id: 1,
+            titulo: "Pista 1 — Observación",
+            texto: "No te quedes únicamente con lo que cuenta cada sospechoso. Presta atención a todos los documentos y fíjate en los detalles.",
+            grupos: [
+                ["como puedo seguir", "como continuar", "no se como continuar", "no se como seguir", "por donde sigo", "por donde continuar", "como avanzo", "no encuentro nada", "no encuentro informacion", "me falta informacion", "siento que me falta", "necesito mas informacion", "que tengo que buscar", "que debo buscar", "que estoy pasando por alto", "me he perdido", "estoy perdida", "estoy atascada", "no se que hacer", "no se por donde empezar", "no se que mirar", "no se que revisar", "no se que importancia tienen las declaraciones", "no se que hacer con las declaraciones"]
+            ]
+        },
+        {
+            id: 2,
+            titulo: "Pista 2 — Organiza la investigación",
+            texto: "Antes de sacar conclusiones, asegúrate de que has recopilado y organizado toda la información disponible sobre cada sospechoso. Completa sus fichas con calma: identifica quién es y a qué se dedica, dónde lo encontraste y qué estaba haciendo. Resume lo que cuenta en su declaración y anota los indicios y las evidencias que puedan estar relacionados con él. No olvides valorar si existe algún elemento que pueda exculparlo y, sobre todo, qué motivo podría tener para participar en la desaparición del cargamento. No se trata solo de acumular datos, sino de entender qué te dice cada uno.",
+            grupos: [
+                ["ficha", "fichas", "rellenar", "relleno", "completar", "que pongo", "que escribo", "como organizo"],
+                ["ficha", "fichas", "indicios", "evidencias", "declaracion", "a que se dedica", "donde lo encontre", "que estaba haciendo", "exculpar", "motivo", "sospechoso", "informacion de cada persona"]
+            ]
+        },
+        {
+            id: 3,
+            titulo: "Pista 3 — Los cargamentos y sus horarios",
+            texto: "Puede que estés dedicando demasiado tiempo a intentar reconstruir los horarios y movimientos de los camiones. Recuerda que estos también realizaban otras actividades y que no todos sus desplazamientos están relacionados con los robos. Además, las desapariciones se han producido de forma muy seguida, por lo que resulta especialmente difícil contrastar cada horario con exactitud. No pierdas más tiempo intentando encajar todas las horas: quizá debas centrar tu atención en otros aspectos de la investigación.",
+            grupos: [
+                ["camion", "camiones", "cargamento", "cargamentos", "rutas de los camiones", "movimientos de los camiones"],
+                ["horario", "horarios", "hora", "horas", "ruta", "rutas", "desplazamiento", "desplazamientos", "no coinciden", "no me cuadran", "cuando se produjeron", "a que hora"]
+            ]
+        },
+        {
+            id: 4,
+            titulo: "Pista 4 — Más allá de las coartadas",
+            texto: "No confundas una coartada con una prueba de inocencia. Que un sospechoso aparezca en otro acontecimiento o pueda justificar dónde se encontraba no significa que quede automáticamente descartado. Pero tampoco interpretes la ausencia de un personaje en los acontecimientos investigados como una prueba definitiva de culpabilidad. Pregúntate qué puedes demostrar realmente sobre cada uno y qué aspectos siguen sin tener explicación.",
+            grupos: [
+                ["coartada", "coartadas", "alibi", "alibis"],
+                ["comprobar", "demostrar", "descartar", "desmontar", "no cuadran", "no coinciden", "exculpar", "inocente", "culpable", "donde estaba", "donde se encontraba", "horarios", "acontecimiento", "justificar"]
+            ]
+        },
+        {
+            id: 5,
+            titulo: "Pista 5 — No todo es lo que parece",
+            texto: "Quizá estés buscando respuestas en los lugares y en los horarios equivocados. No intentes averiguar únicamente quién estaba en cada sitio a cada momento. Piensa en quién podía tener los medios, los conocimientos o la oportunidad de llevar a cabo los robos. Examina también los posibles motivos de cada sospechoso y las relaciones entre las distintas evidencias. Y recuerda: no todo lo que parece importante tiene por qué estar relacionado con el caso.",
+            grupos: [
+                ["motivo", "motivos", "beneficiarse", "beneficio", "medios", "conocimientos", "oportunidad", "capacidad", "quien podia hacerlo", "quien podria hacerlo"],
+                ["robo", "robos", "mercancias", "desaparicion", "sospechoso", "sospechosos", "relacion entre las evidencias", "relacionar las evidencias"]
+            ]
+        },
+        {
+            id: 6,
+            titulo: "Pista 6 — Las confesiones también hablan",
+            texto: "No todas las respuestas se encuentran en las declaraciones oficiales. A veces, las personas cuentan cosas que jamás dirían durante un interrogatorio.",
+            grupos: [
+                ["confesion", "confesiones", "revista", "querido diario", "diario", "revista de confesiones"],
+                ["leer", "importancia", "informacion", "que buscar", "que dicen", "relacion", "personajes", "declaraciones"]
+            ]
+        }
+    ];
+
+    let audioContext = null;
+    function obtenerAudioContexto() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioContext) audioContext = new AudioCtx();
+        if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+        return audioContext;
+    }
+
+    function sonidoTecla() {
+        const ctx = obtenerAudioContexto();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const ganancia = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(1150 + Math.random() * 180, ahora);
+        ganancia.gain.setValueAtTime(0.0001, ahora);
+        ganancia.gain.exponentialRampToValueAtTime(0.045, ahora + 0.003);
+        ganancia.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.025);
+        osc.connect(ganancia);
+        ganancia.connect(ctx.destination);
+        osc.start(ahora);
+        osc.stop(ahora + 0.03);
+    }
+
+    function sonidoEscaneo(paso = 0) {
+        const ctx = obtenerAudioContexto();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const ganancia = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime([620, 740, 880][paso % 3], ahora);
+        ganancia.gain.setValueAtTime(0.0001, ahora);
+        ganancia.gain.exponentialRampToValueAtTime(0.035, ahora + 0.012);
+        ganancia.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.095);
+        osc.connect(ganancia);
+        ganancia.connect(ctx.destination);
+        osc.start(ahora);
+        osc.stop(ahora + 0.1);
+    }
+
+    function sonidoCentral() {
+        const ctx = obtenerAudioContexto();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+        [880, 1175, 1568].forEach((frecuencia, i) => {
+            const osc = ctx.createOscillator();
+            const ganancia = ctx.createGain();
+            const inicio = ahora + i * 0.105;
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(frecuencia, inicio);
+            ganancia.gain.setValueAtTime(0.0001, inicio);
+            ganancia.gain.exponentialRampToValueAtTime(0.12, inicio + 0.018);
+            ganancia.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.19);
+            osc.connect(ganancia);
+            ganancia.connect(ctx.destination);
+            osc.start(inicio);
+            osc.stop(inicio + 0.2);
+        });
+    }
+
+    // Alerta de nueva comunicación: tres avisos breves para que se perciba al entrar.
+    function sonidoAlertaNotificacion() {
+        const ctx = obtenerAudioContexto();
+        if (!ctx) return;
+        const ahora = ctx.currentTime;
+        const tonos = [740, 740, 1046, 880];
+        const inicios = [0, 0.16, 0.42, 0.62];
+        for (let repeticion = 0; repeticion < 3; repeticion++) {
+            tonos.forEach((frecuencia, i) => {
+                const osc = ctx.createOscillator();
+                const ganancia = ctx.createGain();
+                const inicio = ahora + repeticion * 0.92 + inicios[i];
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(frecuencia, inicio);
+                ganancia.gain.setValueAtTime(0.0001, inicio);
+                ganancia.gain.exponentialRampToValueAtTime(0.095, inicio + 0.012);
+                ganancia.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.12);
+                osc.connect(ganancia);
+                ganancia.connect(ctx.destination);
+                osc.start(inicio);
+                osc.stop(inicio + 0.13);
+            });
+        }
+    }
+
+    function escribirTexto(elemento, texto, velocidad = 18, alTerminar = null, sonidoCada = 1) {
+        clearInterval(elemento.intervaloTyping);
+        elemento.textContent = "";
+        elemento.classList.add("cursor");
+        let i = 0;
+
+        elemento.intervaloTyping = setInterval(() => {
+            elemento.textContent += texto.charAt(i);
+            if (sonidoCada > 0 && i % sonidoCada === 0) sonidoTecla();
+            i++;
+            if (i >= texto.length) {
+                clearInterval(elemento.intervaloTyping);
+                elemento.classList.remove("cursor");
+                if (alTerminar) alTerminar();
+            }
+        }, velocidad);
+    }
+
+    function formatearCuentaAtras(msRestantes) {
+        if (msRestantes <= 0) return "DISPONIBLE";
+        const totalSeg = Math.floor(msRestantes / 1000);
+        const horas = Math.floor(totalSeg / 3600);
+        const mins = Math.floor((totalSeg % 3600) / 60);
+        const segs = totalSeg % 60;
+        const pad = n => String(n).padStart(2, "0");
+        return `${pad(horas)}h ${pad(mins)}m ${pad(segs)}s`;
+    }
+
+    function formatearFechaHoraES(iso) {
+        const d = new Date(iso);
+        return d.toLocaleString("es-ES", {
+            timeZone: "Europe/Madrid",
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        }) + "h";
+    }
+
+    function renderizarComunicaciones() {
+        const activaCont = document.getElementById("comunicacion-activa");
+        const historialCont = document.getElementById("historial-comunicaciones");
+
+        activaCont.innerHTML = `
+            <div id="tarjeta-nueva-com" class="caja-comunicacion urgente ${comunicacionAbierta ? "abierta" : ""}" onclick="abrirNuevaComunicacion()">
+                <div class="cabecera-mensaje">
+                    <span class="etiqueta-nueva">¡MENSAJE NUEVO · PRIORIDAD ALTA!</span>
+                    <span style="font-size: 0.85rem; color: #8c583a;">${NUEVA_COMUNICACION.id}</span>
+                </div>
+                <div class="metadatos-carta">
+                    <div><strong>Para:</strong> ${NUEVA_COMUNICACION.para}</div>
+                    <div><strong>Asunto:</strong> ${NUEVA_COMUNICACION.asunto}</div>
+                </div>
+                <div id="aviso-clic-com" class="aviso-abrir" style="display: ${comunicacionAbierta ? "none" : "block"};">
+                    ▶ Haz clic aquí para abrir y descifrar el mensaje
+                </div>
+                <p id="texto-comunicacion-activa" class="texto-comunicacion" style="display: ${comunicacionAbierta ? "block" : "none"};"></p>
+            </div>
+        `;
+
+        historialCont.innerHTML = `
+            <div class="historial-titulo">Mensajes previos guardados (${MENSAJES_PREVIOS.length})</div>
+            ${MENSAJES_PREVIOS.map(msg => `
+                <details class="mensaje-previo">
+                    <summary>
+                        <span><span class="etiqueta-archivo">ARCHIVADO</span> ${msg.id} — ${msg.remitente}</span>
+                        <span style="font-size: 0.82rem; color: #8c583a;">${msg.fecha}</span>
+                    </summary>
+                    <div class="cuerpo-previo">${msg.texto}</div>
+                </details>
+            `).join("")}
+        `;
+    }
+
+    function abrirNuevaComunicacion() {
+        if (comunicacionAbierta) return;
+        comunicacionAbierta = true;
+        sonidoCentral();
+
+        const tarjeta = document.getElementById("tarjeta-nueva-com");
+        const aviso = document.getElementById("aviso-clic-com");
+        const textoEl = document.getElementById("texto-comunicacion-activa");
+
+        tarjeta.classList.add("abierta");
+        aviso.style.display = "none";
+        textoEl.style.display = "block";
+        escribirTexto(textoEl, NUEVA_COMUNICACION.cuerpo, 19, null, 4);
+    }
+
+    function manejarErrorFoto(img, nombreArchivo) {
+        if (!img.dataset.reintentado) {
+            img.dataset.reintentado = "true";
+            const alternativo = nombreArchivo.endsWith(".jpeg")
+                ? nombreArchivo.replace(".jpeg", ".jpg")
+                : nombreArchivo.replace(".jpg", ".jpeg");
+            img.src = alternativo;
+        } else {
+            img.outerHTML = `<div style="padding: 10px; font-size: 0.75rem; color: #b83b3b; font-weight: bold;">⚠️ No se encuentra:<br>${nombreArchivo}</div>`;
+        }
+    }
+
+    function renderizarRutas() {
+        const cont = document.getElementById("contenedor-rutas");
+        const svgSilueta = `<svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
+
+        cont.innerHTML = GRUPOS_SOSPECHOSOS.map(grupo => {
+            const abierto = !!rutasDesbloqueadas[grupo.id];
+
+            return `
+                <div class="grupo-ruta">
+                    <div class="cabecera-ruta">
+                        <h3>${grupo.titulo}</h3>
+                        <span style="font-size: 0.82rem; color: #8c583a;">${abierto ? "Acceso autorizado" : "Acceso restringido"}</span>
+                    </div>
+
+                    ${!abierto ? `
+                        <form class="form-ruta" onsubmit="desbloquearRuta(event, '${grupo.id}')">
+                            <input type="password" id="clave-${grupo.id}" placeholder="Clave de ruta" required>
+                            <button type="submit">DESBLOQUEAR</button>
+                            <span id="err-${grupo.id}" style="color: #b83b3b; font-size: 0.85rem; font-weight: bold;"></span>
+                        </form>
+                    ` : ""}
+
+                    <div class="grid-sospechosos">
+                        ${grupo.sospechosos.map(s => {
+                            const volteada = !!fichasVolteadas[s.id];
+                            return `
+                                <div class="carta-sospechoso ${abierto ? "" : "bloqueada"}" onclick="abrirSospechoso('${grupo.id}', '${s.id}')">
+                                    <div class="silueta-avatar">
+                                        ${(abierto && volteada)
+                                            ? `<img src="${s.foto}" alt="${s.nombre}" onerror="manejarErrorFoto(this, '${s.foto}')">`
+                                            : svgSilueta
+                                        }
+                                    </div>
+                                    <div class="codigo-ficha">${s.id}</div>
+                                    ${(abierto && volteada) ? `<div class="nombre-ficha">${s.nombre}</div>` : ""}
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function desbloquearRuta(event, grupoId) {
+        event.preventDefault();
+        const grupo = GRUPOS_SOSPECHOSOS.find(g => g.id === grupoId);
+        const input = document.getElementById(`clave-${grupoId}`);
+        const err = document.getElementById(`err-${grupoId}`);
+
+        if (input.value.toLowerCase().trim() === grupo.clave) {
+            rutasDesbloqueadas[grupoId] = true;
+            localStorage.setItem("sylvanian_rutas", JSON.stringify(rutasDesbloqueadas));
+            sonidoCentral();
+            renderizarRutas();
+        } else {
+            err.textContent = "Clave incorrecta";
+        }
+    }
+
+    function abrirSospechoso(grupoId, sospechosoId) {
+        if (!rutasDesbloqueadas[grupoId]) return;
+
+        const grupo = GRUPOS_SOSPECHOSOS.find(g => g.id === grupoId);
+        const s = grupo.sospechosos.find(item => item.id === sospechosoId);
+
+        fichasVolteadas[s.id] = true;
+        localStorage.setItem("sylvanian_fichas", JSON.stringify(fichasVolteadas));
+        renderizarRutas();
+
+        const ahora = Date.now();
+        const fechaDesbloqueo = new Date(s.desbloqueo).getTime();
+        const disponible = ahora >= fechaDesbloqueo && s.declaracion.trim() !== "";
+
+        const contenido = document.getElementById("contenido-modal");
+        contenido.innerHTML = `
+            <img class="foto-grande-modal" src="${s.foto}" alt="${s.nombre}" onerror="manejarErrorFoto(this, '${s.foto}')">
+            <h2 style="margin: 0 0 8px 0; color: #4a2c16;">${s.nombre}</h2>
+            <p style="margin: 0 0 10px 0; font-size: 0.95rem;"><strong>Ubicación:</strong> ${s.ubicacion}</p>
+            <div style="font-weight: bold; font-size: 0.95rem;">Declaración:</div>
+            ${disponible
+                ? `<div class="caja-declaracion">${s.declaracion}</div>`
+                : `<div class="cuenta-atras-box" data-target="${s.desbloqueo}">
+                        Declaración en transcripción por la Central.<br>
+                        Disponible el ${formatearFechaHoraES(s.desbloqueo)}<br>
+                        <span class="timer-modal" style="font-size: 1.15rem; display: inline-block; margin-top: 6px;">
+                            ${formatearCuentaAtras(fechaDesbloqueo - ahora)}
+                        </span>
+                   </div>`
+            }
+        `;
+
+        document.getElementById("modal-detalle").classList.add("visible");
+    }
+
+    function renderizarEvidencias() {
+        const cont = document.getElementById("grid-evidencias");
+        const ahora = Date.now();
+
+        cont.innerHTML = EVIDENCIAS.map(ev => {
+            const target = new Date(ev.desbloqueo).getTime();
+            const abierta = ahora >= target;
+
+            return `
+                <div class="tarjeta-evidencia ${abierta ? "desbloqueada" : ""}" onclick="abrirEvidencia('${ev.id}')">
+                    <div class="icono-evidencia">${abierta ? ev.id : "?"}</div>
+                    <div style="font-weight: bold; color: #4a2c16;">Evidencia ${ev.id}</div>
+                    <div style="font-size: 0.78rem; color: #8c583a; margin-top: 3px;">${formatearFechaHoraES(ev.desbloqueo)}</div>
+                    <div class="reloj-evidencia ${abierta ? "lista" : ""}" data-ev-target="${ev.desbloqueo}">
+                        ${abierta ? "PULSAR PARA VER" : formatearCuentaAtras(target - ahora)}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function abrirEvidencia(evId) {
+        const ev = EVIDENCIAS.find(item => item.id === evId);
+        const ahora = Date.now();
+        const target = new Date(ev.desbloqueo).getTime();
+        const abierta = ahora >= target;
+
+        const contenido = document.getElementById("contenido-modal");
+        if (abierta) {
+            if (ev.id === "E4") {
+                contenido.innerHTML = `
+                    <h2 style="margin: 0 0 12px 0; color: #4a2c16;">🧪 Evidencia ${ev.id}</h2>
+                    <img class="foto-evidencia-modal evidencia-ampliable" src="E4.jpeg" alt="Evidencia E4: teléfono móvil. Haz clic para ampliar" title="Haz clic para ampliar" onclick="abrirGaleriaE4(0)" onerror="manejarErrorFoto(this, 'E4.jpeg')">
+                    <p style="text-align:center; margin: -4px 0 4px; color:#765238; font-size:0.85rem;">↗ Haz clic aquí para ampliar las imágenes</p>
+                `;
+            } else {
+                contenido.innerHTML = `
+                    <h2 style="margin: 0 0 12px 0; color: #4a2c16;">🧪 Evidencia ${ev.id}</h2>
+                    <img class="foto-evidencia-modal" src="${ev.archivo}" alt="Evidencia ${ev.id}" onerror="manejarErrorFoto(this, '${ev.archivo}')">
+                `;
+            }
+        } else {
+            contenido.innerHTML = `
+                <h2 style="margin: 0 0 8px 0; color: #4a2c16;">🧪 Evidencia ${ev.id} — Archivo cifrado</h2>
+                <p style="font-size: 0.92rem;">Esta prueba aún está siendo procesada en el laboratorio de la Central.</p>
+                <div class="cuenta-atras-box" data-target="${ev.desbloqueo}">
+                    Desbloqueo programado: ${formatearFechaHoraES(ev.desbloqueo)}<br>
+                    <span class="timer-modal" style="font-size: 1.2rem; display: inline-block; margin-top: 6px;">
+                        ${formatearCuentaAtras(target - ahora)}
+                    </span>
+                </div>
+            `;
+        }
+
+        document.getElementById("modal-detalle").classList.add("visible");
+    }
+
+
+    function normalizarConsulta(texto) {
+        return texto.toLocaleLowerCase("es-ES")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[¿?¡!,.;:()[\]{}"']/g, " ")
+            .replace(/\s+/g, " ").trim();
+    }
+
+    function coincideGrupo(texto, grupo) {
+        return grupo.some(termino => texto.includes(normalizarConsulta(termino)));
+    }
+
+    function buscarPistaParaConsulta(consulta) {
+        const texto = ` ${normalizarConsulta(consulta)} `;
+        // Búsqueda flexible: basta con que aparezcan varias señales relacionadas,
+        // aunque la agente formule la consulta con palabras distintas.
+        const perfiles = [
+            { id: 1, terminos: ["ayuda", "atascada", "perdida", "perdido", "continuar", "seguir", "avanzar", "empezar", "empezar", "buscar", "mirar", "revisar", "documentos", "detalles", "pasando por alto", "no se que hacer", "por donde", "me falta", "no encuentro", "estoy bloqueada"] },
+            { id: 2, terminos: ["ficha", "fichas", "organizar", "organizacion", "resumen", "resumir", "anotar", "apuntar", "sospechoso", "sospechosos", "persona", "personajes", "indicios", "evidencias", "declaracion", "informacion", "datos", "profesion", "trabajo", "ubicacion", "motivo", "exculpar", "relacionar"] },
+            { id: 3, terminos: ["camion", "camiones", "camioneta", "cargamento", "cargamentos", "mercancia", "mercancias", "horario", "horarios", "hora", "horas", "ruta", "rutas", "movimiento", "desplazamiento", "recorrido", "trayecto", "tiempo", "cronologia", "cuando", "coincide", "coinciden"] },
+            { id: 4, terminos: ["coartada", "coartadas", "alibi", "inocente", "culpable", "descartar", "demostrar", "comprobar", "justificar", "donde estaba", "donde se encontraba", "ausencia", "presencia", "acontecimiento", "evento", "prueba de inocencia", "contradiccion"] },
+            { id: 5, terminos: ["motivo", "motivos", "robo", "robos", "robar", "desaparicion", "desaparecido", "desaparecidas", "mercancia", "mercancias", "oportunidad", "medios", "conocimientos", "capacidad", "beneficio", "beneficiarse", "quien podia", "quien podria", "relacion entre", "conectar", "conexiones", "relacionar evidencias"] },
+            { id: 6, terminos: ["confesion", "confesiones", "revista", "diario", "querido diario", "secreto", "secretos", "vida personal", "lo que cuentan", "lo que dicen", "fuera de declaracion", "declaraciones personales", "sentimientos", "relaciones", "leer entre lineas"] }
+        ];
+        let mejor = null;
+        let mejorPuntuacion = 0;
+        for (const perfil of perfiles) {
+            let puntuacion = 0;
+            for (const termino of perfil.terminos) {
+                const t = normalizarConsulta(termino);
+                if (texto.includes(` ${t} `) || texto.includes(t)) puntuacion += t.includes(" ") ? 2 : 1;
+            }
+            // Una sola señal muy característica puede bastar; las expresiones
+            // generales necesitan al menos dos coincidencias.
+            const caracteristicas = ["coartada", "coartadas", "camion", "camiones", "cargamento", "cargamentos", "confesion", "confesiones", "querido diario", "ficha", "fichas", "revista"];
+            const tieneCaracteristica = caracteristicas.some(t => texto.includes(normalizarConsulta(t)) && perfil.terminos.includes(t));
+            if (puntuacion > mejorPuntuacion && (puntuacion >= 2 || tieneCaracteristica)) {
+                mejor = PISTAS_CENTRAL.find(p => p.id === perfil.id);
+                mejorPuntuacion = puntuacion;
+            }
+        }
+        if (mejor) return mejor;
+        // Consultas generales de ayuda siempre reciben la primera orientación.
+        const ayudaGeneral = ["ayuda", "no se", "no entiendo", "no encuentro", "me he perdido", "estoy perdida", "estoy perdido", "atascada", "bloqueada", "como sigo", "como continuo", "por donde empiezo", "que hago", "que tengo que hacer"];
+        if (ayudaGeneral.some(frase => texto.includes(normalizarConsulta(frase)))) {
+            return PISTAS_CENTRAL.find(item => item.id === 1);
+        }
+        return null;
+    }
+
+    function escaparHTML(texto) {
+        return String(texto).replace(/[&<>"']/g, caracter => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[caracter]));
+    }
+
+    function renderizarHistorialConsultas() {
+        const contenedor = document.getElementById("lista-historial-consultas");
+        if (!contenedor) return;
+        if (!historialConsultas.length) {
+            contenedor.innerHTML = '<p class="historial-vacio">Todavía no has realizado ninguna consulta.</p>';
+            return;
+        }
+        contenedor.innerHTML = historialConsultas.slice().reverse().map(entrada => `
+            <div class="entrada-historial">
+                <strong>${escaparHTML(entrada.fecha)} · Tú:</strong> ${escaparHTML(entrada.consulta)}
+                <span class="resultado-historial">${escaparHTML(entrada.resultado)}</span>
+            </div>
+        `).join("");
+    }
+
+    function renderizarPistasDesbloqueadas(idNueva = null) {
+        const contenedor = document.getElementById("pistas-desbloqueadas");
+        if (!contenedor) return;
+        if (!pistasDesbloqueadas.length) {
+            contenedor.innerHTML = "";
+            actualizarEstadoAccesoResolucion();
+            return;
+        }
+        contenedor.innerHTML = pistasDesbloqueadas
+            .map(id => PISTAS_CENTRAL.find(p => p.id === id))
+            .filter(Boolean)
+            .map(pista => `
+                <article class="tarjeta-pista ${idNueva === pista.id ? "nueva" : "anterior"}" data-pista-id="${pista.id}">
+                    <h3 ${idNueva === pista.id ? "" : 'onclick="this.parentElement.classList.toggle(\'expandida\')" title="Pulsa para volver a consultar esta pista"'}>${pista.titulo}</h3>
+                    <p>${pista.texto}</p>
+                </article>
+            `).join("");
+        actualizarEstadoAccesoResolucion();
+        if (idNueva !== null) {
+            requestAnimationFrame(() => {
+                const nueva = contenedor.querySelector(`[data-pista-id="${idNueva}"]`);
+                if (nueva) nueva.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
+        }
+    }
+
+    function consultarCentralPistas(event) {
+        event.preventDefault();
+        if (analisisPistaEnCurso) return;
+        const campo = document.getElementById("consulta-pista");
+        const consulta = campo.value.trim();
+        if (!consulta) return;
+
+        analisisPistaEnCurso = true;
+        const estado = document.getElementById("estado-analisis-pistas");
+        const textoEstado = document.getElementById("texto-analisis-pistas");
+        const campoEscaneable = document.getElementById("campo-escaneable-pistas");
+        const textoSobreInput = document.getElementById("texto-sobre-input-pistas");
+        campoEscaneable.classList.add("escaneando");
+        const caracteres = [...consulta];
+        textoSobreInput.innerHTML = caracteres.map((caracter, i) => {
+            const seguro = caracter === " " ? "&nbsp;" : caracter.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
+            return `<span data-i="${i}">${seguro}</span>`;
+        }).join("");
+        const fichas = [...textoSobreInput.querySelectorAll("span")];
+        let caracterActivo = 0;
+        const iluminarCaracter = () => {
+            fichas.forEach((ficha, i) => {
+                ficha.classList.toggle("analizada", i < caracterActivo);
+                ficha.classList.toggle("escaneando", i === caracterActivo);
+            });
+            textoSobreInput.style.setProperty("--scan-x", `${Math.min(99, (caracterActivo / Math.max(1, fichas.length)) * 100)}%`);
+        };
+        let fase = 0;
+        const fases = [
+            "Analizando términos y expresiones...",
+            "Contrastando palabras clave...",
+            "Buscando coincidencias en el expediente..."
+        ];
+        textoEstado.textContent = fases[fase];
+        sonidoEscaneo(fase);
+        iluminarCaracter();
+        const pasoCaracter = Math.max(8, Math.floor(1450 / Math.max(1, fichas.length)));
+        const barrido = setInterval(() => {
+            caracterActivo++;
+            if (caracterActivo >= fichas.length) caracterActivo = fichas.length - 1;
+            iluminarCaracter();
+        }, pasoCaracter);
+        const intervalo = setInterval(() => {
+            fase++;
+            if (fase < fases.length) {
+                textoEstado.textContent = fases[fase];
+                sonidoEscaneo(fase);
+                caracterActivo = 0;
+                iluminarCaracter();
+            }
+        }, 520);
+
+        setTimeout(() => {
+            clearInterval(intervalo);
+            clearInterval(barrido);
+            fichas.forEach(ficha => {
+                ficha.classList.remove("escaneando");
+                ficha.classList.add("analizada");
+            });
+            let pista = buscarPistaParaConsulta(consulta);
+            let resultadoHistorial = "Consulta archivada. La Central no ha liberado una nueva orientación todavía.";
+            if (pista && !pistasDesbloqueadas.includes(pista.id)) {
+                pistasDesbloqueadas.push(pista.id);
+                pistasDesbloqueadas.sort((a, b) => a - b);
+                consultasSinDesbloqueo = 0;
+                localStorage.setItem("sylvanian_pistas", JSON.stringify(pistasDesbloqueadas));
+                localStorage.setItem("sylvanian_consultas_sin_desbloqueo", "0");
+                textoEstado.textContent = "Coincidencia encontrada. Orientación autorizada.";
+                resultadoHistorial = `La Central ha desbloqueado: ${pista.titulo}.`;
+                sonidoCentral();
+                renderizarPistasDesbloqueadas(pista.id);
+            } else {
+                consultasSinDesbloqueo++;
+                localStorage.setItem("sylvanian_consultas_sin_desbloqueo", String(consultasSinDesbloqueo));
+                if (pista && pistasDesbloqueadas.includes(pista.id)) {
+                    resultadoHistorial = `La orientación «${pista.titulo}» ya estaba archivada.`;
+                }
+                if (consultasSinDesbloqueo >= 3) {
+                    const siguiente = PISTAS_CENTRAL.find(item => !pistasDesbloqueadas.includes(item.id));
+                    if (siguiente) {
+                        pistasDesbloqueadas.push(siguiente.id);
+                        pistasDesbloqueadas.sort((a, b) => a - b);
+                        consultasSinDesbloqueo = 0;
+                        localStorage.setItem("sylvanian_pistas", JSON.stringify(pistasDesbloqueadas));
+                        localStorage.setItem("sylvanian_consultas_sin_desbloqueo", "0");
+                        textoEstado.textContent = `La Central ha autorizado una orientación adicional para que puedas continuar: ${siguiente.titulo}.`;
+                        resultadoHistorial = `Tras varias consultas, la Central ha liberado automáticamente: ${siguiente.titulo}.`;
+                        sonidoCentral();
+                        renderizarPistasDesbloqueadas(siguiente.id);
+                    }
+                } else {
+                    textoEstado.textContent = pista
+                        ? "Esta orientación ya figura en tu archivo. Puedes consultarla más abajo."
+                        : `No se ha encontrado una coincidencia clara. Puedes reformular la consulta; si tras ${3 - consultasSinDesbloqueo} intento(s) la Central sigue sin localizarla, liberará la siguiente pista automáticamente.`;
+                }
+                if (resultadoHistorial.startsWith("Consulta archivada") || resultadoHistorial.includes("ya estaba archivada")) {
+                    const ctx = obtenerAudioContexto();
+                    if (ctx) {
+                        const ahora = ctx.currentTime;
+                        [330, 260].forEach((frecuencia, i) => {
+                            const osc = ctx.createOscillator();
+                            const ganancia = ctx.createGain();
+                            const inicio = ahora + i * 0.13;
+                            osc.type = "sine";
+                            osc.frequency.setValueAtTime(frecuencia, inicio);
+                            ganancia.gain.setValueAtTime(0.0001, inicio);
+                            ganancia.gain.exponentialRampToValueAtTime(0.045, inicio + 0.015);
+                            ganancia.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.14);
+                            osc.connect(ganancia);
+                            ganancia.connect(ctx.destination);
+                            osc.start(inicio);
+                            osc.stop(inicio + 0.15);
+                        });
+                    }
+                }
+            }
+            const ahoraFecha = new Date();
+            historialConsultas.push({
+                consulta,
+                resultado: resultadoHistorial,
+                fecha: ahoraFecha.toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+            });
+            historialConsultas = historialConsultas.slice(-40);
+            localStorage.setItem("sylvanian_historial_consultas", JSON.stringify(historialConsultas));
+            renderizarHistorialConsultas();
+            campo.value = "";
+            campoEscaneable.classList.remove("escaneando");
+            textoSobreInput.innerHTML = "";
+            analisisPistaEnCurso = false;
+            setTimeout(() => {
+                estado.classList.remove("visible");
+            }, 4200);
+        }, 1650);
+    }
+
+    function actualizarEstadoAccesoResolucion() {
+        const boton = document.getElementById("boton-abrir-resolucion");
+        const estado = document.getElementById("estado-acceso-resolucion");
+        if (!boton || cuestionarioResolucionAbierto) return;
+
+        const cantidad = new Set(pistasDesbloqueadas).size;
+        const todasDesbloqueadas = cantidad >= PISTAS_CENTRAL.length;
+        boton.disabled = !todasDesbloqueadas;
+        boton.textContent = todasDesbloqueadas
+            ? "🔓 SOLICITAR ACCESO AL CUESTIONARIO"
+            : "🔒 ACCESO BLOQUEADO";
+        if (estado) {
+            estado.textContent = todasDesbloqueadas
+                ? "Las seis pistas han sido desbloqueadas. La Central ha levantado el cierre de seguridad: ya puedes solicitar acceso."
+                : `Cierre de seguridad activo: ${cantidad} de 6 pistas desbloqueadas. Debes conseguir las seis para continuar.`;
+        }
+    }
+
+    function abrirCuestionarioResolucion() {
+        if (cuestionarioResolucionAbierto) return;
+        if (new Set(pistasDesbloqueadas).size < PISTAS_CENTRAL.length) {
+            actualizarEstadoAccesoResolucion();
+            const estado = document.getElementById("estado-acceso-resolucion");
+            if (estado) estado.textContent = "ACCESO DENEGADO. La Central exige que desbloquees las seis pistas antes de abrir el cuestionario.";
+            return;
+        }
+        cuestionarioResolucionAbierto = true;
+        localStorage.setItem("sylvanian_resolucion_abierta", "true");
+        document.getElementById("bloqueo-parte-uno").style.display = "none";
+        document.getElementById("bloqueo-parte-dos").style.display = "none";
+        document.getElementById("preguntas-parte-uno").classList.add("visible");
+        document.getElementById("preguntas-parte-dos").classList.add("visible");
+        document.getElementById("boton-abrir-resolucion").style.display = "none";
+        document.getElementById("aviso-resolucion-abierta").style.display = "block";
+        sonidoCentral();
+    }
+
+    function restaurarCuestionarioResolucion() {
+        if (!cuestionarioResolucionAbierto) {
+            actualizarEstadoAccesoResolucion();
+            return;
+        }
+        document.getElementById("bloqueo-parte-uno").style.display = "none";
+        document.getElementById("bloqueo-parte-dos").style.display = "none";
+        document.getElementById("preguntas-parte-uno").classList.add("visible");
+        document.getElementById("preguntas-parte-dos").classList.add("visible");
+        document.getElementById("boton-abrir-resolucion").style.display = "none";
+        document.getElementById("aviso-resolucion-abierta").style.display = "block";
+    }
+
+    function activarSonidoEscrituraManual() {
+        let ultimoSonido = 0;
+        document.addEventListener("keydown", event => {
+            const objetivo = event.target;
+            if (!objetivo || !objetivo.matches("input, textarea")) return;
+            if (event.ctrlKey || event.altKey || event.metaKey) return;
+            const teclasDeEscritura = event.key.length === 1 || ["Backspace", "Delete"].includes(event.key);
+            if (!teclasDeEscritura) return;
+            const ahora = Date.now();
+            if (ahora - ultimoSonido < 24) return;
+            ultimoSonido = ahora;
+            sonidoTecla();
+        });
+    }
+
+    let indiceGaleriaE4 = 0;
+
+    function abrirGaleriaE4(indice = 0) {
+        indiceGaleriaE4 = Math.max(0, Math.min(2, indice));
+        mostrarImagenGaleriaE4();
+    }
+
+    function cambiarImagenGaleriaE4(direccion) {
+        indiceGaleriaE4 = (indiceGaleriaE4 + direccion + 3) % 3;
+        mostrarImagenGaleriaE4();
+    }
+
+    function mostrarImagenGaleriaE4() {
+        const contenido = document.getElementById("contenido-modal");
+        const archivos = ["E41.jpeg", "E42.jpeg", "E43.jpeg"];
+        const actual = archivos[indiceGaleriaE4];
+        contenido.innerHTML = `
+            <h2 style="margin: 0 0 8px 0; color: #4a2c16;">🧪 Evidencia E4 — Imágenes del dispositivo</h2>
+            <div class="galeria-evidencia">
+                <button type="button" class="galeria-flecha" aria-label="Imagen anterior" onclick="cambiarImagenGaleriaE4(-1)">‹</button>
+                <img src="${actual}" alt="Imagen ${indiceGaleriaE4 + 1} de la evidencia E4" onerror="manejarErrorFoto(this, '${actual}')">
+                <button type="button" class="galeria-flecha" aria-label="Imagen siguiente" onclick="cambiarImagenGaleriaE4(1)">›</button>
+            </div>
+            <div class="galeria-contador">${indiceGaleriaE4 + 1} / 3</div>
+            <p style="text-align:center; color:#765238; font-size:0.82rem; margin:12px 0 0;">Utiliza las flechas para consultar las imágenes.</p>
+            <button type="button" style="margin-top:14px;" onclick="abrirEvidencia('E4')">VOLVER A LA EVIDENCIA</button>
+        `;
+    }
+
+    function cerrarModal(event) {
+        if (!event || event.target.id === "modal-detalle") {
+            document.getElementById("modal-detalle").classList.remove("visible");
+        }
+    }
+
+    function actualizarRelojes() {
+        const ahora = Date.now();
+
+        document.querySelectorAll("[data-ev-target]").forEach(el => {
+            const target = new Date(el.dataset.evTarget).getTime();
+            const diff = target - ahora;
+            if (diff <= 0) {
+                if (!el.classList.contains("lista")) {
+                    renderizarEvidencias();
+                }
+            } else {
+                el.textContent = formatearCuentaAtras(diff);
+            }
+        });
+
+        document.querySelectorAll(".cuenta-atras-box[data-target]").forEach(box => {
+            const target = new Date(box.dataset.target).getTime();
+            const span = box.querySelector(".timer-modal");
+            if (span) {
+                span.textContent = formatearCuentaAtras(target - ahora);
+            }
+        });
+    }
+
+    function cambiarCategoria(nombreCategoria) {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.classList.toggle("activa", btn.dataset.tab === nombreCategoria);
+        });
+        document.querySelectorAll(".seccion-categoria").forEach(sec => {
+            sec.classList.toggle("activa", sec.id === `cat-${nombreCategoria}`);
+        });
+    }
+
+    window.onload = () => {
+        activarSonidoEscrituraManual();
+        const bienvenida = document.getElementById("texto-bienvenida");
+        const fraseAcceso = "Introduzca el número de expediente y la contraseña:";
+        // El primer clic en el campo de contraseña inicia la frase y habilita el audio.
+        // Así el navegador permite reproducir el tecleo sin depender del autoplay.
+        const campoContrasena = document.getElementById("clave-acceso");
+        campoContrasena.addEventListener("focus", () => {
+            if (bienvenida.dataset.mostrada === "si") return;
+            bienvenida.dataset.mostrada = "si";
+            escribirTexto(bienvenida, fraseAcceso, 30, null, 3);
+        }, { once: true });
+        renderizarPistasDesbloqueadas();
+        renderizarHistorialConsultas();
+        restaurarCuestionarioResolucion();
+    };
+
+    function verificarAcceso(event) {
+        event.preventDefault();
+        const exp = document.getElementById("num-expediente").value.toLowerCase().trim();
+        const pass = document.getElementById("clave-acceso").value.toLowerCase().trim();
+        const errorBox = document.getElementById("error-login");
+
+        if (exp === EXPEDIENTE_CORRECTO && pass === CONTRASENA_CORRECTA) {
+            sonidoAlertaNotificacion();
+            document.getElementById("pantalla-login").style.display = "none";
+            document.getElementById("panel-investigacion").style.display = "block";
+            cambiarCategoria("comunicaciones");
+            renderizarComunicaciones();
+            renderizarRutas();
+            renderizarEvidencias();
+            renderizarPistasDesbloqueadas();
+            restaurarCuestionarioResolucion();
+            setInterval(actualizarRelojes, 1000);
+        } else {
+            errorBox.style.display = "block";
+            escribirTexto(errorBox, "⚠️ Expediente o contraseña incorrectos. Acceso denegado.", 20);
+        }
+    }
+
+
+    let culpableSeleccionado5 = null;
+    function renderizarGaleriaCulpables() {
+        const galeria=document.getElementById("galeria-sospechosos-5"); if(!galeria) return;
+        const todos=GRUPOS_SOSPECHOSOS.flatMap(g=>g.sospechosos);
+        galeria.innerHTML=todos.map(s=>`<div class="tarjeta-arrastrable" draggable="true" ondragstart="arrastrarCulpable(event,'${s.id}')" onclick="elegirCulpable('${s.id}')" title="Arrastra la foto o pulsa para seleccionarla"><img src="${s.foto}" alt="${s.nombre}" onerror="manejarErrorFoto(this, '${s.foto}')"><span>${s.nombre}</span></div>`).join("");
+        const guardado=localStorage.getItem("sylvanian_culpable_5"); if(guardado) elegirCulpable(guardado,false);
+    }
+    function arrastrarCulpable(event,id){event.dataTransfer.setData("text/plain",id);}
+    function permitirSoltarCulpable(event){event.preventDefault();}
+    function soltarCulpable(event){event.preventDefault();const id=event.dataTransfer.getData("text/plain");if(id)elegirCulpable(id);}
+    function elegirCulpable(id,guardar=true){
+        const todos=GRUPOS_SOSPECHOSOS.flatMap(g=>g.sospechosos);const s=todos.find(x=>x.id===id);if(!s)return;
+        culpableSeleccionado5=id;const zona=document.getElementById("seleccion-culpable-5");const hueco=document.getElementById("hueco-culpable-5");
+        if(zona)zona.innerHTML=`<img src="${s.foto}" alt="${s.nombre}" onerror="manejarErrorFoto(this, '${s.foto}')"><strong>${s.nombre}</strong>`;
+        if(hueco){hueco.querySelector('span').textContent="SOSPECHOSO SELECCIONADO";hueco.style.borderStyle="solid";}
+        if(guardar)try{localStorage.setItem("sylvanian_culpable_5",id);}catch(e){}
+    }
+    function enviarHipotesisResolucion(numero) {
+        let contenido="";
+        if(numero===5){if(!culpableSeleccionado5){alert("Arrastra una fotografía al espacio reservado o pulsa sobre ella para elegir al sospechoso.");return;}const todos=GRUPOS_SOSPECHOSOS.flatMap(g=>g.sospechosos);contenido=todos.find(s=>s.id===culpableSeleccionado5)?.nombre||culpableSeleccionado5;}
+        if(numero===6)contenido=document.getElementById("motivo-6").value.trim();
+        if(numero===7)contenido=document.getElementById("indicios-7").value.trim();
+        if(!contenido){alert("Agente, completa tu hipótesis antes de remitirla a la Central.");return;}
+        try{localStorage.setItem("sylvanian_hipotesis_"+numero,JSON.stringify({respuesta:contenido,fecha:new Date().toISOString()}));}catch(e){}
+        const acuse=document.getElementById("acuse-"+numero);if(acuse){acuse.style.display="block";acuse.innerHTML="📨 <strong>Información recibida por la Central.</strong><br>Las agentes estudiarán tus conclusiones y pronto te comunicarán la respuesta. La solución no se mostrará en este expediente.";}
+    }
+    function restaurarHipotesis(){
+        for(const n of [5,6,7]){try{const guardado=JSON.parse(localStorage.getItem("sylvanian_hipotesis_"+n)||"null");if(guardado){const acuse=document.getElementById("acuse-"+n);if(acuse)acuse.style.display="block";if(n===6)document.getElementById("motivo-6").value=guardado.respuesta||"";if(n===7)document.getElementById("indicios-7").value=guardado.respuesta||"";}}catch(e){}}
+    }
+    document.addEventListener("DOMContentLoaded", () => { renderizarGaleriaCulpables(); restaurarHipotesis(); });
+
+    function comprobarRespuestaResolucion(numero) {
+        const tarjeta = document.getElementById(`respuesta-oficial-${numero}`);
+        if (!tarjeta || tarjeta.dataset.disponible === "false") return;
+        tarjeta.style.display = "block";
+        try { localStorage.setItem(`sylvanian_respuesta_resolucion_${numero}`, "true"); } catch (e) {}
+    }
+    function restaurarRespuestasOficiales() {
+        for (let numero = 1; numero <= 4; numero++) {
+            try {
+                if (localStorage.getItem(`sylvanian_respuesta_resolucion_${numero}`) === "true") {
+                    const tarjeta = document.getElementById(`respuesta-oficial-${numero}`);
+                    if (tarjeta) tarjeta.style.display = "block";
+                }
+            } catch (e) {}
+        }
+    }
+    document.addEventListener("DOMContentLoaded", restaurarRespuestasOficiales);
+</script>
+
+</body>
+</html>
